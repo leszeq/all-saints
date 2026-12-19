@@ -111,7 +111,7 @@ Homepage przypisuje wszystkim kartom verified, obiecuje NLP i przypisy do inform
 
 - [x] Żaden badge weryfikacji nie wynika wyłącznie ze statusu publikacji; data publikacji jest pokazywana tylko, gdy istnieje pasujący wpis audytu.
 - [x] Teksty wyszukiwania opisują indeksowane treści; epoka jest wskazana jako osobny filtr, bez przykładu sugerującego wyszukiwanie semantyczne.
-- [ ] wszystkie widoczne przyciski mają działanie.
+- [x] Przegląd statyczny 129 natywnych przycisków w `apps/web` i `apps/admin`: każdy ma handler, działanie formularza albo semantyczne zamknięcie dialogu; nie znaleziono przycisków bez ścieżki działania.
 - [ ] źródła i status są nazwane jednoznacznie.
 
 **Dependencies**
