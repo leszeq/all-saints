@@ -26,8 +26,8 @@ Techniczna: **2/10 (niska)**; dane: **2/10**; utrzymanie: **1/10**. Są to koszt
 
 **Acceptance Criteria**
 
-- [ ] Żaden badge nie wynika wyłącznie ze statusu publikacji.
-- [ ] tekst wyszukiwarki odpowiada funkcjom.
+- [x] Żaden badge weryfikacji nie wynika wyłącznie ze statusu publikacji; data publikacji jest pokazywana tylko, gdy istnieje pasujący wpis audytu.
+- [x] Teksty wyszukiwania opisują indeksowane treści; epoka jest wskazana jako osobny filtr, bez przykładu sugerującego wyszukiwanie semantyczne.
 - [ ] wszystkie widoczne przyciski mają działanie.
 - [ ] źródła i status są nazwane jednoznacznie.
 
@@ -41,7 +41,7 @@ Bez migracji: źródła pochodzą z aktywnych przypisań, a data publikacji z is
 
 **Frontend — strony, komponenty, stan, integracja API**
 
-Homepage używa jawnego statusu `published` zamiast historycznej nazwy `verified`, a copy metodologii rozdziela decyzję redakcyjną o publikacji od potwierdzenia każdej tezy i nie obiecuje NLP. Footer opisuje dostępne materiały oraz różny zakres udokumentowania profili bez deklarowania źródeł dla każdego wpisu. Topbar admina prowadzi semantycznym linkiem do listy osób i nie pokazuje nieaktywnej kontrolki powiadomień. Publiczny profil pokazuje liczbę przypisanych źródeł oraz datę publikacji tylko przy obecnym wpisie audytu. State: brak nowego globalnego store.
+Homepage używa jawnego statusu `published` zamiast historycznej nazwy `verified`, a copy metodologii rozdziela decyzję redakcyjną o publikacji od potwierdzenia każdej tezy i nie obiecuje NLP. Teksty wyszukiwania wymieniają pola indeksowane przez katalog, a epokę wskazują jako osobny filtr. Footer opisuje dostępne materiały oraz różny zakres udokumentowania profili bez deklarowania źródeł dla każdego wpisu. Topbar admina prowadzi semantycznym linkiem do listy osób i nie pokazuje nieaktywnej kontrolki powiadomień. Publiczny profil pokazuje liczbę przypisanych źródeł oraz datę publikacji tylko przy obecnym wpisie audytu. State: brak nowego globalnego store.
 
 **Tests — backend, frontend, E2E**
 

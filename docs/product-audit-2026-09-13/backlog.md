@@ -110,7 +110,7 @@ Homepage przypisuje wszystkim kartom verified, obiecuje NLP i przypisy do inform
 **Definition of Done**
 
 - [x] Żaden badge weryfikacji nie wynika wyłącznie ze statusu publikacji; data publikacji jest pokazywana tylko, gdy istnieje pasujący wpis audytu.
-- [ ] tekst wyszukiwarki odpowiada funkcjom.
+- [x] Teksty wyszukiwania opisują indeksowane treści; epoka jest wskazana jako osobny filtr, bez przykładu sugerującego wyszukiwanie semantyczne.
 - [ ] wszystkie widoczne przyciski mają działanie.
 - [ ] źródła i status są nazwane jednoznacznie.
 
