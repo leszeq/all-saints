@@ -61,7 +61,7 @@ Utrata pozornego wrażenia kompletności; zaakceptować ją jako poprawę zaufan
 
 ## FEATURE-002 — Publiczna bibliografia profilu
 
-Publiczny `GET /api/v1/persons/{id_or_slug}` dostarcza stronę źródeł wraz z profilem, podsumowaniem liczby przypisań i danymi cytowania. Nie dodano osobnego endpointu ani migracji: źródła pochodzą z aktywnych relacji `PersonSource` do `Bibliography` i `HistoricalSource`. Dla profili rewizyjnych lista jest odtwarzana z aktualnie wybranej rewizji i rozwiązywana do istniejących, nieusuniętych rekordów. Jawny allowlist DTO pomija notatki redakcyjne, cytaty robocze i ocenę źródła. Publiczna sekcja `Źródła i bibliografia` zawiera paginację, odsyłacze DOI/URL, dane archiwalne i użyteczny opis pozycji offline. Wyświetla też pusty stan dla profili bez źródeł. Profil jest pobierany serwerowo jednym requestem; nie ma osobnej warstwy cache do unieważniania.
+Publiczny `GET /api/v1/persons/{id_or_slug}` dostarcza stronę źródeł wraz z profilem, podsumowaniem liczby przypisań i danymi cytowania. Nie dodano osobnego endpointu ani migracji: źródła pochodzą z aktywnych relacji `PersonSource` do `Bibliography` i `HistoricalSource`. Dla profili rewizyjnych lista jest odtwarzana z aktualnie wybranej rewizji i rozwiązywana do istniejących, nieusuniętych rekordów. Jawny allowlist DTO pomija notatki redakcyjne, cytaty robocze i ocenę źródła. Publiczna sekcja `Źródła i bibliografia` zawiera paginację, odsyłacze DOI/URL, dane archiwalne i użyteczny opis pozycji offline. Wyświetla też pusty stan dla profili bez źródeł. Profil jest pobierany serwerowo jednym requestem; nie ma osobnej warstwy cache do unieważniania. E2E sprawdza widoczność książki bez URL i archiwalium na publicznym profilu.
 
 **Grupa:** Sources. **Faza:** 1. **Priorytet:** P1. **Priority Score:** 57.37.
 
@@ -145,7 +145,7 @@ Techniczna: **4/10 (średnia)**; dane: **5/10**; utrzymanie: **3/10**. Są to ko
 
 **Backend — endpointy, serwisy, schemas, permissions**
 
-Wydzielono `PublicationPolicy` używaną przez `EditorialWorkflowService` i `EditorialQualityPolicy`; wspólna bramka sprawdza aktywne źródło oraz treść/licencję, a macierz `review/publish` pozostaje egzekwowana. Odpowiedź przejścia publikuje typed blockers w `detail.code`, `detail.blockers` i `details`. Ścieżki importu i decyzji AI zostały sprawdzone: obie używają wspólnego `require_published_change_permission`, import zachowuje status rekordu, a akceptacja AI wymaga jawnego `persons:publish` dla profilu opublikowanego.
+Wydzielono `PublicationPolicy` używaną przez `EditorialWorkflowService` i `EditorialQualityPolicy`; wspólna bramka sprawdza aktywne źródło oraz treść/licencję, a macierz `review/publish` pozostaje egzekwowana. Odpowiedź przejścia publikuje typed blockers w `detail.code`, `detail.blockers` i `details`. Ścieżki importu i decyzji AI zostały sprawdzone: obie używają wspólnego `require_published_change_permission`, import zachowuje status rekordu, a akceptacja AI wymaga jawnego `persons:publish` dla profilu opublikowanego. Ukierunkowany E2E przechodzi teraz pełną ścieżkę draft→source→review→published.
 
 **Database — tabele, relacje, indeksy, migracje**
 

@@ -164,7 +164,7 @@ PersonSource dostępny jest w panelu, ale nie na publicznym profilu.
 **Tests**
 
 - [x] Backend: istnieją testy dla profili publicznych/ukrytych, usuniętych przypisań i źródeł oraz wycieku prywatnych pól.
-- [ ] Frontend: książka bez URL i archiwalium.
+- [x] Frontend E2E: książka bez URL zachowuje opis i komunikat o wydaniu offline; archiwalium pokazuje repozytorium, sygnaturę, datowanie i link do digitalizacji.
 - [x] E2E: istniejący przepływ profilu → linku źródła sprawdza obecność odsyłacza w sekcji bibliografii.
 
 **Infrastructure**
@@ -216,7 +216,7 @@ Publikacja wymaga tekstów i licencji, ale nie wymaga źródła; can_publish ma 
 
 **Database**
 
-- [ ] V1 bez migracji.
+- [x] V1 bez migracji.
 - [ ] raport 34 profili bez linku.
 - [ ] docelowo PublicationException(revision_id,reason,approver,expires_at), FK i indeks open exceptions. Brak automatycznego unpublish legacy.
 
@@ -232,11 +232,11 @@ Publikacja wymaga tekstów i licencji, ale nie wymaga źródła; can_publish ma 
 - [x] Import nadpisujący i akceptacja AI respektują wspólny guard dla profilu opublikowanego.
 - [x] Frontend: can_publish i API zgodne.
 - [x] Publikacja rewizji korzysta z tej samej bramki i odrzuca nieaktywne/usunięte źródła oraz niepełny payload.
-- [ ] E2E: draft→source→review→published.
+- [x] E2E: draft→source→review→published; opublikowany profil pokazuje książkę bez URL i archiwalium.
 
 **Infrastructure**
 
-- [ ] Brak nowych usług.
+- [x] Brak nowych usług.
 
 **Definition of Done**
 

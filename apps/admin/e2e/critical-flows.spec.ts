@@ -166,31 +166,61 @@ test("szkic staje się publiczny dopiero po pełnym workflow", async ({ page, re
     await page.goto(`${webUrl}/swieci/${person.slug}`);
     await expect(page.getByRole("heading", { name: "Nie znaleziono strony" })).toBeVisible();
 
+    const bookResponse = await request.post(`${apiUrl}/sources/bibliography`, {
+      headers: authorization(editorToken),
+      data: {
+        source_type: "book",
+        title: `Kronika życia testowego profilu ${uniqueSuffix}`,
+        authors: "Autor testowy",
+        publisher: "Wydawnictwo E2E",
+        year: 2020,
+      },
+    });
+    expect(bookResponse.status()).toBe(201);
+    const book = (await bookResponse.json()) as { id: string };
+
+    const bookAssignmentResponse = await request.post(`${apiUrl}/sources/person-links/${person.id}`, {
+      headers: authorization(editorToken),
+      data: { bibliography_id: book.id, is_primary: true },
+    });
+    expect(bookAssignmentResponse.status()).toBe(201);
+
+    const archiveResponse = await request.post(`${apiUrl}/sources/historical-sources`, {
+      headers: authorization(editorToken),
+      data: {
+        title: `Akta procesu testowego ${uniqueSuffix}`,
+        source_type: "manuscript",
+        repository: "Archiwum E2E",
+        call_number: `AE-${uniqueSuffix}`,
+        date_range: "1230–1235",
+        digitization_url: `https://example.test/archive/${uniqueSuffix}`,
+        is_digitized: true,
+      },
+    });
+    expect(archiveResponse.status()).toBe(201);
+    const archive = (await archiveResponse.json()) as { id: string };
+
+    const archiveAssignmentResponse = await request.post(`${apiUrl}/sources/person-links/${person.id}`, {
+      headers: authorization(editorToken),
+      data: { historical_source_id: archive.id },
+    });
+    expect(archiveAssignmentResponse.status()).toBe(201);
+
     const reviewResponse = await request.post(
       `${apiUrl}/editorial/queue/${person.id}/transition`,
       {
         headers: authorization(editorToken),
-        data: { target_status: "review", expected_version: 1 },
+        data: { target_status: "review", expected_version: 3 },
       },
     );
     expect(reviewResponse.status()).toBe(200);
     expect((await reviewResponse.json()).status).toBe("review");
 
-    const sourceResponse = await request.post(`${apiUrl}/sources/person-links/${person.id}/web`, {
-      headers: authorization(editorToken),
-      data: {
-        title: "Źródło testowego profilu E2E",
-        url: `https://example.test/e2e/${uniqueSuffix}`,
-        is_primary: true,
-      },
-    });
-    expect(sourceResponse.status()).toBe(201);
-
     const publishResponse = await request.post(
       `${apiUrl}/editorial/queue/${person.id}/transition`,
       {
         headers: authorization(reviewerToken),
-        data: { target_status: "published", expected_version: 3 },
+        data: { target_status: "published", expected_version: 4 },
       },
     );
     expect(publishResponse.status()).toBe(200);
@@ -199,6 +229,19 @@ test("szkic staje się publiczny dopiero po pełnym workflow", async ({ page, re
     const publishedPageResponse = await page.goto(`${webUrl}/swieci/${person.slug}`);
     expect(publishedPageResponse?.status()).toBe(200);
     await expect(page.getByRole("heading", { name: person.canonical_name })).toBeVisible();
+    const bibliography = page.locator("#bibliografia");
+    await expect(bibliography.getByRole("heading", { name: "Źródła i bibliografia" })).toBeVisible();
+    await expect(bibliography.getByRole("heading", { name: `Kronika życia testowego profilu ${uniqueSuffix}` })).toBeVisible();
+    await expect(bibliography.getByText("Autor testowy · Wydawnictwo E2E · 2020")).toBeVisible();
+    await expect(bibliography.getByText("Brak odsyłacza online. Źródło można odszukać na podstawie opisu bibliograficznego.")).toBeVisible();
+    await expect(bibliography.getByRole("heading", { name: `Akta procesu testowego ${uniqueSuffix}` })).toBeVisible();
+    await expect(bibliography.getByText("Archiwum E2E")).toBeVisible();
+    await expect(bibliography.getByText(`AE-${uniqueSuffix}`)).toBeVisible();
+    await expect(bibliography.getByText("1230–1235")).toBeVisible();
+    await expect(bibliography.getByRole("link", { name: /Zobacz wersję cyfrową/ })).toHaveAttribute(
+      "href",
+      `https://example.test/archive/${uniqueSuffix}`,
+    );
   } finally {
     if (person) {
       const adminToken = await loginAs(request, accounts.admin);
