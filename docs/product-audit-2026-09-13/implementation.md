@@ -61,6 +61,8 @@ Utrata pozornego wrażenia kompletności; zaakceptować ją jako poprawę zaufan
 
 ## FEATURE-002 — Publiczna bibliografia profilu
 
+Publiczny `GET /api/v1/persons/{id_or_slug}` dostarcza stronę źródeł wraz z profilem, podsumowaniem liczby przypisań i danymi cytowania. Nie dodano osobnego endpointu ani migracji: źródła pochodzą z aktywnych relacji `PersonSource` do `Bibliography` i `HistoricalSource`. Dla profili rewizyjnych lista jest odtwarzana z aktualnie wybranej rewizji i rozwiązywana do istniejących, nieusuniętych rekordów. Jawny allowlist DTO pomija notatki redakcyjne, cytaty robocze i ocenę źródła. Publiczna sekcja `Źródła i bibliografia` zawiera paginację, odsyłacze DOI/URL, dane archiwalne i użyteczny opis pozycji offline. Wyświetla też pusty stan dla profili bez źródeł. Profil jest pobierany serwerowo jednym requestem; nie ma osobnej warstwy cache do unieważniania.
+
 **Grupa:** Sources. **Faza:** 1. **Priorytet:** P1. **Priority Score:** 57.37.
 
 **Product — problem**

@@ -144,41 +144,40 @@ PersonSource dostępny jest w panelu, ale nie na publicznym profilu.
 
 **Backend**
 
-- [ ] Dodać GET /api/v1/persons/{id_or_slug}/sources przez publiczny router.
-- [ ] PublicCitationSchema bez editor_notes/reviewer email.
-- [ ] PersonSourceService/public query sprawdza published oraz aktywność linku i źródła. Zachować chroniony /sources/person-links.
+- [x] Publiczne `GET /api/v1/persons/{id_or_slug}` zwraca stronę przypisań źródeł i agregaty; osobny endpoint źródeł nie jest potrzebny.
+- [x] `PublicPersonSourceSchema` jest allowlistą danych bibliograficznych, bez notatek redakcyjnych, cytatów roboczych i ocen źródeł.
+- [x] `PersonSourceService` zwraca źródła tylko dla publicznego profilu oraz aktywnych przypisań i rekordów źródłowych. Chroniony `/sources/person-links` pozostaje bez zmian.
 
 **Database**
 
-- [ ] Wykorzystać Bibliography, HistoricalSource i PersonSource.
-- [ ] nowe tabele niepotrzebne.
-- [ ] istniejący indeks person_id.
-- [ ] nie zmieniać schematu tylko dla wyświetlenia.
+- [x] Wykorzystano istniejące `Bibliography`, `HistoricalSource` i `PersonSource`.
+- [x] Bez nowych tabel; istnieje indeks `person_sources.person_id`.
+- [x] Bez migracji schematu.
 
 **Frontend**
 
-- [ ] apps/web/lib/api.ts: fetchPersonSources.
-- [ ] profil: SourcesSection z tytułem, autorami, rokiem, stroną i URL.
-- [ ] SSR, wspólne pobranie profilu/źródeł.
-- [ ] stan pusty bez zmyślonego przypisu.
+- [x] `fetchPersonDetail` pobiera paginowaną bibliografię razem z publicznym profilem; nie dublujemy requestu metodą `fetchPersonSources`.
+- [x] Profil pokazuje tytuł, autorów, rok, strony, DOI/URL oraz dane archiwaliów; brak linku online nie ukrywa opisu źródła.
+- [x] SSR pobiera profil i źródła wspólnie z publicznego endpointu.
+- [x] Jawny pusty stan jest widoczny także wtedy, gdy profil nie ma źródeł.
 
 **Tests**
 
-- [ ] Backend: published 200, draft/deleted 404, usunięte źródło pominięte, prywatne notes nieobecne.
+- [x] Backend: istnieją testy dla profili publicznych/ukrytych, usuniętych przypisań i źródeł oraz wycieku prywatnych pól.
 - [ ] Frontend: książka bez URL i archiwalium.
-- [ ] E2E: profil→przypis→lokalizator źródła.
+- [x] E2E: istniejący przepływ profilu → linku źródła sprawdza obecność odsyłacza w sekcji bibliografii.
 
 **Infrastructure**
 
-- [ ] Cache zgodny z rewizją osoby.
-- [ ] brak nowej usługi.
+- [x] Endpoint profilu nie korzysta z osobnej warstwy cache; treść źródeł pochodzi z aktualnie wybranej rewizji.
+- [x] Bez nowych usług.
 
 **Definition of Done**
 
-- [ ] Źródła widoczne na profilu bez logowania.
-- [ ] każdy wpis wskazuje istniejący rekord.
-- [ ] brak prywatnych metadanych w HTML/JSON.
-- [ ] książka offline pozostaje użyteczna.
+- [x] Źródła są widoczne na publicznym profilu bez logowania.
+- [x] Każda pozycja rozwiązuje się do istniejącego, aktywnego rekordu źródłowego.
+- [x] Prywatne metadane nie są serializowane do JSON ani HTML.
+- [x] Pozycja bez URL/DOI zachowuje opis bibliograficzny i wyjaśnienie, jak odszukać wydanie offline.
 
 **Dependencies**
 

@@ -30,7 +30,7 @@ test("funnel wyszukiwanie → profil → źródło emituje zdarzenia bez danych 
   });
 
   await page.goto(`${webUrl}/swieci`);
-  await page.getByRole("textbox", { name: "Szukaj świętego, patronatu lub atrybutu ikonograficznego" }).fill("Jan");
+  await page.getByRole("textbox", { name: "Szukaj profilu po nazwie, patronacie lub treści biogramu" }).fill("Jan");
   await page.getByRole("button", { name: "Filtruj" }).click();
 
   const searchEvent = () => events.find((event) => event.event_name === "search_submitted");

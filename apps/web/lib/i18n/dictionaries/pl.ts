@@ -590,7 +590,7 @@ const dictionary = {
     sources: {
       title: "Źródła i bibliografia",
       description: "Materiały przypisane do tego opracowania. Skorzystaj z odsyłaczy i danych bibliograficznych, aby zweryfikować informacje zawarte w profilu.",
-      empty: "Do tego profilu nie przypisano jeszcze źródeł bibliograficznych.",
+      empty: "Do tego profilu nie przypisano jeszcze żadnych źródeł bibliograficznych ani historycznych.",
       primary: "Główne źródło opracowania",
       editor: "Redakcja",
       edition: "Wydanie",

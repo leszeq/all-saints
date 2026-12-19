@@ -231,7 +231,7 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
     ...(commemorationsLoaded ? [{ id: "wspomnienia", label: copy.commemorations.title }] : []),
     ...(hasPrayer ? [{ id: "modlitwa", label: copy.prayerSection }] : []),
     ...(hasIconography ? [{ id: "ikonografia", label: copy.iconographySection }] : []),
-    ...(sourcesTotal ? [{ id: "bibliografia", label: copy.sourcesSection }] : []),
+    { id: "bibliografia", label: copy.sourcesSection },
   ];
 
   return (
@@ -511,15 +511,13 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
           }
         </div>
         }
-        {sourcesTotal > 0 && (
-          <PersonSources
-            sources={publicSources as PublicPersonSource[]}
-            copy={copy.sources}
-            page={sourcePage}
-            pages={sourcePages}
-            profilePath={`/swieci/${encodeURIComponent(String(person.slug))}`}
-          />
-        )}
+        <PersonSources
+          sources={publicSources as PublicPersonSource[]}
+          copy={copy.sources}
+          page={sourcePage}
+          pages={sourcePages}
+          profilePath={`/swieci/${encodeURIComponent(String(person.slug))}`}
+        />
         <PersonFeedback
           title={copy.feedbackTitle}
           description={copy.feedbackDescription}
