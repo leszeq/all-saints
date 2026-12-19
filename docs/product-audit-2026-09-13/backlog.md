@@ -217,7 +217,7 @@ Publikacja wymaga tekstów i licencji, ale nie wymaga źródła; can_publish ma 
 **Database**
 
 - [x] V1 bez migracji.
-- [ ] raport 34 profili bez linku.
+- [x] Dynamiczny raport liczby profili bez aktywnych źródeł oraz kompletna lista naprawcza; liczba nie jest utrwalona na historycznym poziomie 34.
 - [ ] docelowo PublicationException(revision_id,reason,approver,expires_at), FK i indeks open exceptions. Brak automatycznego unpublish legacy.
 
 **Frontend**
@@ -241,7 +241,7 @@ Publikacja wymaga tekstów i licencji, ale nie wymaga źródła; can_publish ma 
 **Definition of Done**
 
 - [x] Jedna polityka dla badge, kolejki i API.
-- [ ] legacy ma listę naprawczą i właściciela.
+- [x] Legacy ma kompletną listę naprawczą z bezpośrednim przejściem do edycji źródeł; właściciel kolejki: redakcja merytoryczna.
 - [ ] wyjątek jawny z powodem.
 - [x] test nie pozwala ominąć bramki alternatywną mutacją.
 

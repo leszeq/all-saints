@@ -651,6 +651,15 @@ export interface AdminDictionary {
         undocumented: { label: string; detail: string };
         unknownLicenses: { label: string; detailPrefix: string; detailSuffix: string };
       };
+      remediation: {
+        title: string;
+        description: string;
+        ownerLabel: string;
+        owner: string;
+        empty: string;
+        editAction: string;
+        listCountLabel: string;
+      };
       emptyTitle: string;
       emptyDescription: string;
       itemsTitle: string;

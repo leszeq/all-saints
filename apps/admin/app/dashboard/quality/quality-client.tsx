@@ -440,6 +440,9 @@ function SourcesPanel({
 }) {
   const router = useRouter();
   const { source_stats: stats, source_verification_items: items } = report;
+  const undocumentedProfiles = report.undocumented_profiles ?? report.problem_records.filter(
+    (person) => person.source_count === 0,
+  );
   const numberFormatter = new Intl.NumberFormat(locale);
   const navigateToTarget = (href: string) => router.push(href);
   const handleRowKeyDown = (
@@ -471,6 +474,52 @@ function SourcesPanel({
         <MetricCard label={copy.sources.metrics.documented.label} value={stats.documented_persons} detail={copy.sources.metrics.documented.detail} icon={CheckCircle2} locale={locale} tone="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300" />
         <MetricCard label={copy.sources.metrics.undocumented.label} value={stats.undocumented_persons} detail={copy.sources.metrics.undocumented.detail} icon={AlertTriangle} locale={locale} tone="bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300" />
         <MetricCard label={copy.sources.metrics.unknownLicenses.label} value={stats.unknown_license_images} detail={`${copy.sources.metrics.unknownLicenses.detailPrefix} ${numberFormatter.format(stats.images)} ${copy.sources.metrics.unknownLicenses.detailSuffix}`} icon={ImageOff} locale={locale} tone="bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300" />
+      </section>
+
+      <section className="admin-card overflow-hidden" aria-labelledby="source-remediation-heading">
+        <div className="flex flex-col gap-2 border-b border-border px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 id="source-remediation-heading" className="text-sm font-semibold">
+              {copy.sources.remediation.title}
+            </h2>
+            <p className="mt-1 max-w-4xl text-xs leading-5 text-muted-foreground">
+              {copy.sources.remediation.description}
+            </p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              {copy.sources.remediation.ownerLabel}: <strong className="font-semibold text-foreground">{copy.sources.remediation.owner}</strong>
+            </p>
+          </div>
+          <p className="shrink-0 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            {numberFormatter.format(stats.undocumented_persons)} {copy.sources.metrics.undocumented.label.toLocaleLowerCase(locale)}
+          </p>
+        </div>
+        {undocumentedProfiles.length === 0 ? (
+          <p className="px-5 py-4 text-sm text-muted-foreground">{copy.sources.remediation.empty}</p>
+        ) : (
+          <>
+            <p className="px-5 pt-4 text-xs text-muted-foreground">
+              {copy.sources.remediation.listCountLabel}: {numberFormatter.format(undocumentedProfiles.length)}
+            </p>
+            <ul className="divide-y divide-border">
+              {undocumentedProfiles.map((person) => (
+                <li key={person.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
+                  <SaintAvatar name={person.canonical_name} avatar={person.avatar} className="h-10 w-10 text-xs" />
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/dashboard/persons/${person.id}`} className="font-medium hover:text-primary">
+                      {person.canonical_name}
+                    </Link>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {getPersonTypeLabel(person.person_type, domainCopy)} · {domainCopy.personStatusLabels[person.status] ?? person.status} · {formatAdminDateTime(person.updated_at, locale)}
+                    </p>
+                  </div>
+                  <Link href={`/dashboard/persons/${person.id}/edit#sources`} className="inline-flex h-8 items-center justify-center gap-1 rounded-md border border-border px-2.5 text-xs hover:bg-accent">
+                    {copy.sources.remediation.editAction} <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
 
       {items.length === 0 ? (

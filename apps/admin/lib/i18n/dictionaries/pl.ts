@@ -656,6 +656,16 @@ const dictionary = {
           detailSuffix: "obrazów w bazie",
         },
       },
+      remediation: {
+        title: "Kolejka profili bez źródeł",
+        description:
+          "Lista obejmuje wszystkie aktywne profile bez aktywnego przypisania bibliografii lub źródła historycznego. Wartość jest aktualna i może różnić się od historycznego wyniku audytu.",
+        ownerLabel: "Właściciel kolejki",
+        owner: "Redakcja merytoryczna",
+        empty: "Każdy aktywny profil ma już przypisane co najmniej jedno źródło.",
+        editAction: "Uzupełnij źródła",
+        listCountLabel: "Liczba pozycji na liście",
+      },
       emptyTitle: "Źródła nie wymagają dodatkowej weryfikacji",
       emptyDescription:
         "Nie znaleziono brakujących ocen wiarygodności, dat dostępu, linków digitalizacji ani obrazów bez informacji o licencji.",

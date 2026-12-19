@@ -183,6 +183,7 @@ class EditorialQualityReportSchema(BaseModel):
     summary: EditorialQualitySummarySchema
     issue_breakdown: list[EditorialQualityIssueBreakdownSchema]
     problem_records: list[EditorialQualityRecordSchema]
+    undocumented_profiles: list[EditorialQualityRecordSchema] = Field(default_factory=list)
     duplicate_groups: list[EditorialDuplicateGroupSchema]
     source_stats: EditorialSourceVerificationStatsSchema
     source_verification_items: list[EditorialSourceVerificationItemSchema]

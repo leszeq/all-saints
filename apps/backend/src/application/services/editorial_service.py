@@ -172,6 +172,7 @@ class EditorialService(EditorialWorkflowService):
         list[EditorialQualityRecordSchema],
         list[EditorialQualityIssueBreakdownSchema],
         int,
+        list[EditorialQualityRecordSchema],
     ]:
         *_, priority_score = self._quality_expressions()
         query = (
@@ -187,9 +188,12 @@ class EditorialService(EditorialWorkflowService):
         issue_counter: Counter[str] = Counter()
         issue_meta: dict[str, EditorialIssueSchema] = {}
         records: list[EditorialQualityRecordSchema] = []
+        undocumented_profiles: list[EditorialQualityRecordSchema] = []
         records_with_issues = 0
         for row in rows:
             record = self._quality_record(row)
+            if record.source_count == 0:
+                undocumented_profiles.append(record)
             if not record.issues:
                 continue
             records_with_issues += 1
@@ -216,7 +220,7 @@ class EditorialService(EditorialWorkflowService):
                 issue.label,
             )
         )
-        return records, breakdown, records_with_issues
+        return records, breakdown, records_with_issues, undocumented_profiles
 
     async def _duplicate_groups(
         self,
@@ -288,6 +292,7 @@ class EditorialService(EditorialWorkflowService):
             problem_records,
             issue_breakdown,
             records_with_issues,
+            undocumented_profiles,
         ) = await self._quality_problem_records()
         (
             duplicate_groups,
@@ -315,6 +320,7 @@ class EditorialService(EditorialWorkflowService):
             ),
             issue_breakdown=issue_breakdown,
             problem_records=problem_records,
+            undocumented_profiles=undocumented_profiles,
             duplicate_groups=duplicate_groups,
             source_stats=source_stats,
             source_verification_items=source_items,

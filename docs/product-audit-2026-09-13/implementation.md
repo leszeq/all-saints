@@ -138,10 +138,10 @@ Techniczna: **4/10 (średnia)**; dane: **5/10**; utrzymanie: **3/10**. Są to ko
 
 **Acceptance Criteria**
 
-- [ ] Jedna polityka dla badge, kolejki i API.
-- [ ] legacy ma listę naprawczą i właściciela.
+- [x] Jedna polityka dla badge, kolejki i API.
+- [x] Legacy ma dynamiczną listę profili bez aktywnych źródeł z odnośnikiem do edycji; kolejkę prowadzi redakcja merytoryczna.
 - [ ] wyjątek jawny z powodem.
-- [ ] test nie pozwala ominąć bramki alternatywną mutacją.
+- [x] testy blokują obejście bramki przez alternatywną mutację.
 
 **Backend — endpointy, serwisy, schemas, permissions**
 
@@ -149,11 +149,11 @@ Wydzielono `PublicationPolicy` używaną przez `EditorialWorkflowService` i `Edi
 
 **Database — tabele, relacje, indeksy, migracje**
 
-V1 bez migracji; raport 34 profili bez linku; docelowo PublicationException(revision_id,reason,approver,expires_at), FK i indeks open exceptions. Brak automatycznego unpublish legacy.
+Bez migracji bazy: raport jakości zwraca `undocumented_profiles` dla wszystkich aktywnych profili bez źródeł, obok dynamicznego licznika. Lista jest widoczna w panelu jakości wraz z właścicielem kolejki i odnośnikiem do edycji. Historyczne 34/75 pozostaje baseline'em audytu, a nie stałą aplikacji. Do zaprojektowania pozostaje `PublicationException(revision_id,reason,approver,expires_at)`, FK i indeks otwartych wyjątków; nie zdejmujemy automatycznie publikacji z legacy.
 
 **Frontend — strony, komponenty, stan, integracja API**
 
-Kolejka i detail: ten sam zestaw blockerów, odnośnik do sekcji Źródła; React Query invalidation quality/person po przypisaniu.
+Kolejka i detail: ten sam zestaw blockerów, odnośnik do sekcji Źródła; React Query invalidation quality/person po przypisaniu. Panel jakości pokazuje wszystkie profile bez źródeł w osobnej kolejce prowadzonej przez redakcję merytoryczną.
 
 **Tests — backend, frontend, E2E**
 

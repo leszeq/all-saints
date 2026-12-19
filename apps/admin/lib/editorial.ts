@@ -148,6 +148,7 @@ export interface EditorialQualityReport {
   summary: EditorialQualitySummary;
   issue_breakdown: EditorialQualityIssueBreakdown[];
   problem_records: EditorialQualityRecord[];
+  undocumented_profiles?: EditorialQualityRecord[];
   duplicate_groups: EditorialDuplicateGroup[];
   source_stats: EditorialSourceVerificationStats;
   source_verification_items: EditorialSourceVerificationItem[];
