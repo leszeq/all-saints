@@ -80,20 +80,22 @@ Homepage przypisuje wszystkim kartom verified, obiecuje NLP i przypisy do inform
 
 **Backend**
 
-- [ ] W minimum bez nowego API.
-- [ ] następnie QualitySummary DTO z source_count i last_reviewed_at z rzeczywistej recenzji.
-- [ ] nie wyprowadzać verified z published. Health/info powinien opisywać wdrożoną capability, a nie sam config flag.
+- [x] W minimum bez nowego endpointu: rozszerzono bezpieczne publiczne podsumowanie profilu.
+- [x] Osobne `review_summary` DTO udostępnia source_count i last_reviewed_at z audytu decyzji publikacyjnej dla aktualnej rewizji (legacy: audyt publikacji osoby), zachowując istniejący kształt `quality_summary`.
+- [x] Data publikacji jest wyświetlana wyłącznie na podstawie wpisu audytu, a nie samego statusu `published`.
+- [ ] Health/info powinien opisywać wdrożoną capability, a nie sam config flag.
 
 **Database**
 
-- [ ] Bez migracji w minimum.
-- [ ] jeśli dodajemy last_reviewed_at, przechowywać zdarzenie recenzji z revision_id zamiast aktualizować datę przy każdym zapisie.
+- [x] Bez migracji: źródła i data decyzji pochodzą z istniejących danych oraz audit_logs.
+- [x] Data publikacji rewizji wskazuje istniejący wpis `audit_logs` powiązany z `revision_id`; nie dodajemy zmiennego pola daty do osoby.
 
 **Frontend**
 
 - [x] apps/web/app/page.tsx i słownik pl: status karty nazywa się „Opublikowany”, a copy metodologii rozdziela publikację od potwierdzenia każdej tezy i nie obiecuje NLP.
 - [x] footer: opisuje dostępne materiały i zakres udokumentowania bez deklarowania źródeł dla każdego profilu.
 - [x] topbar admin: semantyczny link do listy osób zamiast pustego search, bez nieaktywnego dzwonka. State: brak nowego globalnego store.
+- [x] publiczny profil: liczba przypisanych źródeł i warunkowa data publikacji z `review_summary`.
 
 **Tests**
 
@@ -107,7 +109,7 @@ Homepage przypisuje wszystkim kartom verified, obiecuje NLP i przypisy do inform
 
 **Definition of Done**
 
-- [ ] Żaden badge nie wynika wyłącznie ze statusu publikacji.
+- [x] Żaden badge weryfikacji nie wynika wyłącznie ze statusu publikacji; data publikacji jest pokazywana tylko, gdy istnieje pasujący wpis audytu.
 - [ ] tekst wyszukiwarki odpowiada funkcjom.
 - [ ] wszystkie widoczne przyciski mają działanie.
 - [ ] źródła i status są nazwane jednoznacznie.

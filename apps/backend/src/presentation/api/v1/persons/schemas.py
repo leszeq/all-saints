@@ -220,11 +220,24 @@ class PersonPublicSourceSummarySchema(BaseModel):
     with_online_link: int
 
 
+class PersonPublicReviewSummarySchema(BaseModel):
+    """Source coverage and actual publication decision metadata for a public profile."""
+
+    source_count: int = 0
+    last_reviewed_at: datetime | None = Field(
+        default=None,
+        description="Timestamp of the latest audited publication decision; retained API field name.",
+    )
+
+
 class PersonPublicProfileSchema(PersonDetailSchema):
     """Public profile contract with explicit section and citation metadata."""
 
     quality_summary: PersonPublicQualitySummarySchema
     source_summary: PersonPublicSourceSummarySchema
+    review_summary: PersonPublicReviewSummarySchema = Field(
+        default_factory=PersonPublicReviewSummarySchema
+    )
     sources_page: int = 1
     sources_per_page: int = 24
     sources_pages: int = 1

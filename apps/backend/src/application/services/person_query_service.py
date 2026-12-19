@@ -41,7 +41,7 @@ from src.domain.hagiography.models import (
     PublicationStatus,
 )
 from src.domain.hagiography.person_names import normalize_person_name
-from src.domain.identity.models import User
+from src.domain.identity.models import AuditAction, AuditLog, User
 
 
 @dataclass(frozen=True, slots=True)
@@ -749,6 +749,32 @@ class PersonQueryService:
 
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
+
+    async def get_publication_decided_at(self, person: Person) -> datetime | None:
+        """Return the audit timestamp for the publication decision backing this profile.
+
+        Revision-based profiles use the audit event for the currently selected
+        published revision. Legacy profiles fall back to their person-level
+        publication event. A missing event stays ``None``; publication status
+        alone is never treated as an audited publication timestamp.
+        """
+        if person.published_revision_id is not None:
+            resource_type = "person_revisions"
+            resource_id = person.published_revision_id
+        else:
+            resource_type = "persons"
+            resource_id = person.id
+
+        return cast(
+            datetime | None,
+            await self.db.scalar(
+                select(func.max(AuditLog.created_at)).where(
+                    AuditLog.action == AuditAction.PUBLISH.value,
+                    AuditLog.resource_type == resource_type,
+                    AuditLog.resource_id == resource_id,
+                )
+            ),
+        )
 
     @staticmethod
     def _apply_public_relation_projection(projected: PublishedPersonProjection) -> None:

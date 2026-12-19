@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -34,6 +35,7 @@ from src.presentation.api.v1.persons.schemas import (
     PersonLocalizedSummarySchema,
     PersonPublicProfileSchema,
     PersonPublicQualitySummarySchema,
+    PersonPublicReviewSummarySchema,
     PersonPublicSourceSummarySchema,
 )
 from src.presentation.api.v1.sources.public_schemas import PublicPersonSourceSchema
@@ -68,6 +70,7 @@ def _public_profile(
     source_total: int,
     source_primary: int,
     source_online: int,
+    last_reviewed_at: datetime | None,
     sources_page: int,
     sources_per_page: int,
     sources_pages: int,
@@ -86,12 +89,17 @@ def _public_profile(
         has_recognition=detail.beatification is not None or detail.canonization is not None,
         has_relational_context=bool(detail.patronages or detail.orders),
     )
+    review_summary = PersonPublicReviewSummarySchema(
+        source_count=source_total,
+        last_reviewed_at=last_reviewed_at,
+    )
     return PersonPublicProfileSchema.model_validate(
         {
             **detail.model_dump(),
             "sources": sources,
             "quality_summary": quality_summary,
             "source_summary": source_summary,
+            "review_summary": review_summary,
             "sources_page": sources_page,
             "sources_per_page": sources_per_page,
             "sources_pages": sources_pages,
@@ -276,6 +284,7 @@ async def get_person(
     )
     sources = [PublicPersonSourceSchema.from_link(link) for link in source_page.sources]
     source_pages = max(1, -(-source_page.total // source_page.per_page))
+    last_reviewed_at = await PersonQueryService(db).get_publication_decided_at(person)
     return _public_profile(
         person,
         locale,
@@ -283,6 +292,7 @@ async def get_person(
         source_total=source_page.total,
         source_primary=source_page.primary,
         source_online=source_page.with_online_link,
+        last_reviewed_at=last_reviewed_at,
         sources_page=source_page.page,
         sources_per_page=source_page.per_page,
         sources_pages=source_pages,

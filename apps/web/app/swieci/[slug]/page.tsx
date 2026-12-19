@@ -61,6 +61,17 @@ function formatRecognitionDate(
   return value || (year ? String(year) : null);
 }
 
+function formatPublicationDate(value: unknown, locale = DEFAULT_WEB_UI_LOCALE): string | null {
+  if (typeof value !== "string") return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Europe/Warsaw",
+  }).format(date);
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const [{ slug }, dictionary] = await Promise.all([
     params,
@@ -205,6 +216,9 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
   const publicSources = Array.isArray(person.sources) ? person.sources : [];
   const sourceSummary = (person.source_summary as Record<string, unknown> | undefined) ?? {};
   const sourcesTotal = Number(sourceSummary.total ?? publicSources.length);
+  const reviewSummary = (person.review_summary as Record<string, unknown> | undefined) ?? {};
+  const qualitySourceCount = Number(reviewSummary.source_count ?? sourcesTotal);
+  const publishedAt = formatPublicationDate(reviewSummary.last_reviewed_at);
   const sourcePage = Number(person.sources_page ?? sourcesPage);
   const sourcePages = Number(person.sources_pages ?? 1);
   const tocItems: PersonTableOfContentsItem[] = [
@@ -306,6 +320,15 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
                   copiedLabel={copy.citationCopied}
                   version={Number(person.version) || 1}
                 />
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-burgundy-200">
+                <span>{copy.sourceCountLabel}: {qualitySourceCount}</span>
+                {publishedAt && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-300/30 bg-gold-500/10 px-2.5 py-1 text-gold-100">
+                    <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
+                    {copy.publishedAtLabel}: {publishedAt}
+                  </span>
+                )}
               </div>
             </div>
           </div>

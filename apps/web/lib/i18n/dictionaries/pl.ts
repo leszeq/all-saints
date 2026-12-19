@@ -550,6 +550,8 @@ const dictionary = {
     citeProfile: "Kopiuj cytowanie profilu",
     citationCopied: "Skopiowano adres cytowania",
     citationVersion: "Wersja profilu",
+    sourceCountLabel: "Przypisane źródła",
+    publishedAtLabel: "Opublikowano",
     commemorations: {
       title: "Wspomnienia w kalendarzach",
       description: "Aktywne, stałe wpisy przypisane do tego profilu wraz z zakresem kalendarza.",

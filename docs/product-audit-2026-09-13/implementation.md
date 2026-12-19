@@ -33,15 +33,15 @@ Techniczna: **2/10 (niska)**; dane: **2/10**; utrzymanie: **1/10**. Są to koszt
 
 **Backend — endpointy, serwisy, schemas, permissions**
 
-W minimum bez nowego API; następnie QualitySummary DTO z source_count i last_reviewed_at z rzeczywistej recenzji; nie wyprowadzać verified z published. Health/info powinien opisywać wdrożoną capability, a nie sam config flag.
+Osobny publiczny `review_summary` DTO zawiera `source_count` oraz `last_reviewed_at`, bez zmiany dotychczasowego kształtu `quality_summary`. Liczba pochodzi z aktywnych przypisań źródeł; data pochodzi z wpisu `PUBLISH` w audycie aktualnie wybranej rewizji, z fallbackiem do publikacji legacy. Pole zachowuje planowaną nazwę API, natomiast portal nazywa tę datę „Opublikowano”, zgodnie z jej źródłem. Brak zdarzenia pozostaje `null`, więc sam status `published` nie wystarcza do wyświetlenia daty. Nie dodano migracji. Nadal otwarte: kontrakt capability i uporządkowanie `/health/info`, by nie przedstawiał samych flag konfiguracji jako wdrożonych funkcji.
 
 **Database — tabele, relacje, indeksy, migracje**
 
-Bez migracji w minimum; jeśli dodajemy last_reviewed_at, przechowywać zdarzenie recenzji z revision_id zamiast aktualizować datę przy każdym zapisie.
+Bez migracji: źródła pochodzą z aktywnych przypisań, a data publikacji z istniejącego wpisu `audit_logs` dla `revision_id` (legacy: audyt osoby). Nie zapisujemy zmiennego pola daty na rekordzie profilu.
 
 **Frontend — strony, komponenty, stan, integracja API**
 
-Homepage używa jawnego statusu `published` zamiast historycznej nazwy `verified`, a copy metodologii rozdziela decyzję redakcyjną o publikacji od potwierdzenia każdej tezy i nie obiecuje NLP. Footer opisuje dostępne materiały oraz różny zakres udokumentowania profili bez deklarowania źródeł dla każdego wpisu. Topbar admina prowadzi semantycznym linkiem do listy osób i nie pokazuje nieaktywnej kontrolki powiadomień. State: brak nowego globalnego store.
+Homepage używa jawnego statusu `published` zamiast historycznej nazwy `verified`, a copy metodologii rozdziela decyzję redakcyjną o publikacji od potwierdzenia każdej tezy i nie obiecuje NLP. Footer opisuje dostępne materiały oraz różny zakres udokumentowania profili bez deklarowania źródeł dla każdego wpisu. Topbar admina prowadzi semantycznym linkiem do listy osób i nie pokazuje nieaktywnej kontrolki powiadomień. Publiczny profil pokazuje liczbę przypisanych źródeł oraz datę publikacji tylko przy obecnym wpisie audytu. State: brak nowego globalnego store.
 
 **Tests — backend, frontend, E2E**
 

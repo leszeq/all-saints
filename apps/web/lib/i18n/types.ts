@@ -445,6 +445,8 @@ export interface WebDictionary {
     citeProfile: string;
     citationCopied: string;
     citationVersion: string;
+    sourceCountLabel: string;
+    publishedAtLabel: string;
     commemorations: {
       title: string;
       description: string;
