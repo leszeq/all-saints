@@ -51,6 +51,8 @@ from src.domain.hagiography.models import (  # noqa: F401
     PersonTranslation,
     PersonVersion,
     Pope,
+    PublicationException,
+    PublicationRevision,
     Relic,
     StateOfLife,
     Tag,

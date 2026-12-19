@@ -216,9 +216,9 @@ Publikacja wymaga tekstów i licencji, ale nie wymaga źródła; can_publish ma 
 
 **Database**
 
-- [x] V1 bez migracji.
+- [x] Migracja `0031_publication_exceptions` tworzy tabelę wyjątków powiązaną z rewizją, zatwierdzającym i terminem.
 - [x] Dynamiczny raport liczby profili bez aktywnych źródeł oraz kompletna lista naprawcza; liczba nie jest utrwalona na historycznym poziomie 34.
-- [ ] docelowo PublicationException(revision_id,reason,approver,expires_at), FK i indeks open exceptions. Brak automatycznego unpublish legacy.
+- [x] `PublicationException(revision_id, reason, approver_id, expires_at, consumed_at)` z FK i indeksem otwartych wyjątków; wyjątek dotyczy jednej rewizji, działa jednorazowo i nie wycofuje automatycznie opublikowanego legacy.
 
 **Frontend**
 
@@ -242,7 +242,7 @@ Publikacja wymaga tekstów i licencji, ale nie wymaga źródła; can_publish ma 
 
 - [x] Jedna polityka dla badge, kolejki i API.
 - [x] Legacy ma kompletną listę naprawczą z bezpośrednim przejściem do edycji źródeł; właściciel kolejki: redakcja merytoryczna.
-- [ ] wyjątek jawny z powodem.
+- [x] Wyjątek wymaga uzasadnienia, osoby zatwierdzającej i terminu; może obejść wyłącznie blocker braku źródła.
 - [x] test nie pozwala ominąć bramki alternatywną mutacją.
 
 **Dependencies**

@@ -140,20 +140,20 @@ Techniczna: **4/10 (średnia)**; dane: **5/10**; utrzymanie: **3/10**. Są to ko
 
 - [x] Jedna polityka dla badge, kolejki i API.
 - [x] Legacy ma dynamiczną listę profili bez aktywnych źródeł z odnośnikiem do edycji; kolejkę prowadzi redakcja merytoryczna.
-- [ ] wyjątek jawny z powodem.
+- [x] Reviewer zatwierdza wyjątek dla konkretnej rewizji z uzasadnieniem i terminem ważności; wyjątek jest jednokrotny i nie omija innych blockerów.
 - [x] testy blokują obejście bramki przez alternatywną mutację.
 
 **Backend — endpointy, serwisy, schemas, permissions**
 
-Wydzielono `PublicationPolicy` używaną przez `EditorialWorkflowService` i `EditorialQualityPolicy`; wspólna bramka sprawdza aktywne źródło oraz treść/licencję, a macierz `review/publish` pozostaje egzekwowana. Odpowiedź przejścia publikuje typed blockers w `detail.code`, `detail.blockers` i `details`. Ścieżki importu i decyzji AI zostały sprawdzone: obie używają wspólnego `require_published_change_permission`, import zachowuje status rekordu, a akceptacja AI wymaga jawnego `persons:publish` dla profilu opublikowanego. Ukierunkowany E2E przechodzi teraz pełną ścieżkę draft→source→review→published.
+Wydzielono `PublicationPolicy` używaną przez `EditorialWorkflowService` i `EditorialQualityPolicy`; wspólna bramka sprawdza aktywne źródło oraz treść/licencję, a macierz `review/publish` pozostaje egzekwowana. Odpowiedź przejścia publikuje typed blockers w `detail.code`, `detail.blockers` i `details`. Ścieżki importu i decyzji AI zostały sprawdzone: obie używają wspólnego `require_published_change_permission`, import zachowuje status rekordu, a akceptacja AI wymaga jawnego `persons:publish` dla profilu opublikowanego. Reviewer może zatwierdzić audytowany wyjątek wyłącznie dla samego blockera braku źródła; wyjątek jest przypięty do rewizji, wygasa do 30 dni i zużywa się jednokrotnie przy publikacji. Ukierunkowany E2E przechodzi pełną ścieżkę draft→source→review→published.
 
 **Database — tabele, relacje, indeksy, migracje**
 
-Bez migracji bazy: raport jakości zwraca `undocumented_profiles` dla wszystkich aktywnych profili bez źródeł, obok dynamicznego licznika. Lista jest widoczna w panelu jakości wraz z właścicielem kolejki i odnośnikiem do edycji. Historyczne 34/75 pozostaje baseline'em audytu, a nie stałą aplikacji. Do zaprojektowania pozostaje `PublicationException(revision_id,reason,approver,expires_at)`, FK i indeks otwartych wyjątków; nie zdejmujemy automatycznie publikacji z legacy.
+Migracja `0031_publication_exceptions` dodaje `PublicationException` przypięty do rewizji, z uzasadnieniem, zatwierdzającym, terminem, znacznikiem użycia, FK oraz indeksem otwartych wyjątków. Termin ważności wynosi maksymalnie 30 dni; wyjątek jest zużywany przy publikacji i nie zdejmuje automatycznie publikacji z legacy. Raport jakości nadal zwraca `undocumented_profiles` dla wszystkich aktywnych profili bez źródeł, obok dynamicznego licznika. Historyczne 34/75 pozostaje baseline'em audytu, a nie stałą aplikacji.
 
 **Frontend — strony, komponenty, stan, integracja API**
 
-Kolejka i detail: ten sam zestaw blockerów, odnośnik do sekcji Źródła; React Query invalidation quality/person po przypisaniu. Panel jakości pokazuje wszystkie profile bez źródeł w osobnej kolejce prowadzonej przez redakcję merytoryczną.
+Kolejka i detail: ten sam zestaw blockerów, odnośnik do sekcji Źródła; React Query invalidation quality/person po przypisaniu. Panel jakości pokazuje wszystkie profile bez źródeł w osobnej kolejce prowadzonej przez redakcję merytoryczną. Recenzent może opublikować rewizję standardowo lub otworzyć formularz wyjątku z uzasadnieniem i terminem.
 
 **Tests — backend, frontend, E2E**
 

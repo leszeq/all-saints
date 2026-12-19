@@ -3,33 +3,37 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import { PersonForm } from "@/components/persons/person-form";
+import { PersonRevisionReviewPanel } from "@/components/persons/person-revision-review-panel";
 import { personsApi, type PublicationRevision } from "@/lib/api";
-import type { AdminDomainDictionary, AdminPersonEditorDictionary } from "@/lib/i18n/types";
+import type { AdminApiErrorsDictionary, AdminDomainDictionary, AdminPersonEditorDictionary } from "@/lib/i18n/types";
 import { useAuthStore } from "@/lib/store/auth";
 
 interface EditPersonClientProps {
   copy: AdminPersonEditorDictionary;
+  apiErrors: AdminApiErrorsDictionary;
   domainCopy: AdminDomainDictionary;
   locale: string;
 }
 
-export function EditPersonClient({ copy, domainCopy, locale }: EditPersonClientProps) {
+export function EditPersonClient({ copy, apiErrors, domainCopy, locale }: EditPersonClientProps) {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
   const canEdit = useAuthStore((state) => state.hasPermission("persons:update"));
+  const canReview = useAuthStore((state) => state.hasPermission("persons:review"));
+  const canOpenProfile = canEdit || canReview;
 
   const { data: personData, isLoading } = useQuery({
     queryKey: ["person", id],
     queryFn: () => personsApi.get(id),
-    enabled: canEdit,
+    enabled: canOpenProfile,
   });
 
   const person = personData?.data;
   const { data: revisionData, isLoading: isRevisionLoading } = useQuery({
     queryKey: ["person-revision", id],
     queryFn: () => personsApi.activeRevision(id),
-    enabled: canEdit && person?.status === "published",
+    enabled: canOpenProfile && person?.status === "published",
   });
   const activeRevision = (revisionData?.data ?? null) as PublicationRevision | null;
   const recognitionYearOrNull = (value: unknown) => {
@@ -37,7 +41,7 @@ export function EditPersonClient({ copy, domainCopy, locale }: EditPersonClientP
     return Number.isInteger(year) && year > 0 ? year : null;
   };
 
-  if (!canEdit) {
+  if (!canOpenProfile) {
     return (
       <div className="mx-auto mt-20 max-w-xl rounded-xl border border-border bg-card p-8 text-center">
         <h1 className="text-xl font-semibold">{copy.permissions.readOnlyTitle}</h1>
@@ -82,8 +86,27 @@ export function EditPersonClient({ copy, domainCopy, locale }: EditPersonClientP
           <p className="mt-0.5 text-sm text-muted-foreground">{copy.header.editDescription}</p>
         </div>
         <div className="rounded-xl border border-primary/25 bg-primary/5 p-6 text-sm text-primary" role="status">
-          {copy.workflow.reviewNotice}
+          {canReview ? copy.workflow.reviewerNotice : copy.workflow.reviewNotice}
         </div>
+        {canReview && activeRevision && (
+          <PersonRevisionReviewPanel
+            personId={id}
+            revision={activeRevision}
+            copy={copy.workflow}
+            apiErrors={apiErrors}
+          />
+        )}
+      </div>
+    );
+  }
+
+  if (!canEdit) {
+    return (
+      <div className="mx-auto mt-20 max-w-xl rounded-xl border border-border bg-card p-8 text-center">
+        <h1 className="text-xl font-semibold">{copy.permissions.readOnlyTitle}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {copy.permissions.readOnlyDescription}
+        </p>
       </div>
     );
   }

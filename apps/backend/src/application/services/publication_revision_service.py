@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -24,6 +24,7 @@ from src.application.services.person_snapshot import (
 from src.application.services.publication_policy import PublicationPolicy
 from src.domain.hagiography.models import (
     Person,
+    PublicationException,
     PublicationRevision,
     PublicationRevisionStatus,
     PublicationStatus,
@@ -155,6 +156,10 @@ class PublicationRevisionPublicationBlockedError(PublicationRevisionStateError):
         super().__init__(PublicationPolicy.rejection_message(blockers))
 
 
+class PublicationExceptionNotAllowedError(PublicationRevisionStateError):
+    """Raised when the source exception would bypass another publication blocker."""
+
+
 class PublicationRevisionService:
     """Persist revision snapshots without mutating the live person record."""
 
@@ -183,6 +188,110 @@ class PublicationRevisionService:
                 PublicationRevision.revision_number.desc(),
             )
         )
+
+    async def create_publication_exception(
+        self,
+        revision_id: uuid.UUID,
+        *,
+        expected_version: int,
+        reason: str,
+        expires_at: datetime,
+        approver_id: uuid.UUID,
+        audit_context: AuditContext | None = None,
+    ) -> PublicationException:
+        """Approve a short-lived source exception for one reviewed revision."""
+        revision = await self.db.scalar(
+            select(PublicationRevision)
+            .where(
+                PublicationRevision.id == revision_id,
+                PublicationRevision.deleted_at.is_(None),
+            )
+            .with_for_update()
+        )
+        if revision is None:
+            raise PublicationRevisionNotFoundError("Rewizja nie istnieje")
+        if revision.version != expected_version:
+            raise PublicationRevisionVersionConflictError(expected_version, revision.version)
+        if revision.status != PublicationRevisionStatus.REVIEW.value:
+            raise PublicationRevisionStateError(
+                "Wyjątek można zatwierdzić wyłącznie dla rewizji oczekującej na recenzję"
+            )
+
+        person = await lock_person_for_snapshot(self.db, revision.person_id)
+        if person is None:
+            raise PublicationRevisionNotFoundError("Osoba dla rewizji nie istnieje")
+        if person.version != revision.base_version:
+            raise PersonVersionConflictError(revision.base_version, person.version)
+        person_status = person.status.value if hasattr(person.status, "value") else str(person.status)
+        if person_status != PublicationStatus.PUBLISHED.value:
+            raise PublicationRevisionStateError(
+                "Wyjątek dotyczy wyłącznie rewizji opublikowanego profilu"
+            )
+
+        blockers = await self._publication_blockers(person, revision.payload)
+        if [blocker.code for blocker in blockers] != ["missing_sources"]:
+            raise PublicationExceptionNotAllowedError(
+                "Wyjątek może dotyczyć wyłącznie braku aktywnego źródła i tylko wtedy, gdy jest jedynym blockerem"
+            )
+
+        normalized_reason = reason.strip()
+        now = datetime.now(UTC)
+        if len(normalized_reason) < 20:
+            raise PublicationExceptionNotAllowedError(
+                "Uzasadnienie wyjątku musi zawierać co najmniej 20 znaków"
+            )
+        if expires_at <= now or expires_at > now + timedelta(days=30):
+            raise PublicationExceptionNotAllowedError(
+                "Wyjątek musi wygasać w ciągu najbliższych 30 dni"
+            )
+
+        active_exception = await self.db.scalar(
+            select(PublicationException)
+            .where(
+                PublicationException.revision_id == revision.id,
+                PublicationException.consumed_at.is_(None),
+                PublicationException.deleted_at.is_(None),
+                PublicationException.expires_at > now,
+            )
+            .order_by(PublicationException.expires_at.desc())
+            .with_for_update()
+        )
+        if active_exception is not None:
+            if (
+                active_exception.reason == normalized_reason
+                and active_exception.approver_id == approver_id
+                and active_exception.expires_at == expires_at
+            ):
+                return active_exception
+            raise PublicationRevisionStateError(
+                "Ta rewizja ma już aktywny wyjątek publikacji"
+            )
+
+        exception = PublicationException(
+            revision_id=revision.id,
+            reason=normalized_reason,
+            approver_id=approver_id,
+            expires_at=expires_at,
+        )
+        self.db.add(exception)
+        await self.db.flush()
+        add_audit_log(
+            self.db,
+            context=audit_context or AuditContext.for_user(approver_id),
+            action=AuditAction.CREATE,
+            resource_type="publication_exceptions",
+            resource_id=exception.id,
+            new_value={
+                "revision_id": str(revision.id),
+                "reason": normalized_reason,
+                "approver_id": str(approver_id),
+                "expires_at": expires_at.isoformat(),
+            },
+            extra_metadata={"operation": "approve_publication_exception"},
+        )
+        await self.db.flush()
+        await self.db.refresh(exception)
+        return exception
 
     async def create_draft(
         self,
@@ -560,6 +669,23 @@ class PublicationRevisionService:
             )
 
         blockers = await self._publication_blockers(person, revision.payload)
+        publication_exception: PublicationException | None = None
+        if [blocker.code for blocker in blockers] == ["missing_sources"]:
+            now = datetime.now(UTC)
+            publication_exception = await self.db.scalar(
+                select(PublicationException)
+                .where(
+                    PublicationException.revision_id == revision.id,
+                    PublicationException.consumed_at.is_(None),
+                    PublicationException.deleted_at.is_(None),
+                    PublicationException.expires_at > now,
+                )
+                .order_by(PublicationException.expires_at.desc())
+                .with_for_update()
+            )
+            if publication_exception is not None:
+                publication_exception.consumed_at = now
+                blockers = []
         if blockers:
             raise PublicationRevisionPublicationBlockedError(blockers)
 
@@ -620,8 +746,24 @@ class PublicationRevisionService:
                 "status": revision.status,
                 "version": revision.version,
                 "person_version": person.version,
+                "publication_exception": (
+                    {
+                        "id": str(publication_exception.id),
+                        "reason": publication_exception.reason,
+                        "approver_id": str(publication_exception.approver_id),
+                    }
+                    if publication_exception is not None
+                    else None
+                ),
             },
-            extra_metadata={"operation": "publish_person_revision"},
+            extra_metadata={
+                "operation": "publish_person_revision",
+                **(
+                    {"publication_exception_id": str(publication_exception.id)}
+                    if publication_exception is not None
+                    else {}
+                ),
+            },
         )
         await self.db.flush()
         await self.db.refresh(revision)

@@ -1367,6 +1367,45 @@ class PublicationRevision(BaseModel, Base):
         back_populates="revisions",
         foreign_keys=[person_id],
     )
+    publication_exceptions: Mapped[list[PublicationException]] = relationship(
+        "PublicationException",
+        back_populates="revision",
+        passive_deletes=True,
+    )
+
+
+class PublicationException(BaseModel, Base):
+    """One reviewer-approved, time-limited exception for a specific revision."""
+
+    __tablename__ = "publication_exceptions"
+    __table_args__ = (
+        Index(
+            "ix_publication_exceptions_open_revision",
+            "revision_id",
+            "expires_at",
+            postgresql_where=text("consumed_at IS NULL AND deleted_at IS NULL"),
+        ),
+        {"comment": "Audited exceptions to the active-source publication gate"},
+    )
+
+    revision_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("publication_revisions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    approver_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    revision: Mapped[PublicationRevision] = relationship(
+        "PublicationRevision",
+        back_populates="publication_exceptions",
+    )
 
 
 # ==============================================================================

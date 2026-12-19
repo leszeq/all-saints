@@ -390,6 +390,16 @@ export interface PublicationRevision {
   updated_at: string;
 }
 
+export interface PublicationException {
+  id: string;
+  revision_id: string;
+  reason: string;
+  approver_id: string;
+  expires_at: string;
+  consumed_at: string | null;
+  created_at: string;
+}
+
 export const publicationRevisionsApi = {
   update: (
     revisionId: string,
@@ -403,6 +413,14 @@ export const publicationRevisionsApi = {
     revisionId: string,
     data: { expected_version: number; note?: string | null },
   ) => api.post<PublicationRevision>(`/revisions/${revisionId}/submit`, data),
+  createPublicationException: (
+    revisionId: string,
+    data: { expected_version: number; reason: string; expires_at: string },
+  ) => api.post<PublicationException>(`/revisions/${revisionId}/publication-exceptions`, data),
+  publish: (
+    revisionId: string,
+    data: { expected_version: number; note?: string | null },
+  ) => api.post<PublicationRevision>(`/revisions/${revisionId}/publish`, data),
 };
 
 export const editorialApi = {

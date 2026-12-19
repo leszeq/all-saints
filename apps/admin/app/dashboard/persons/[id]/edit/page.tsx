@@ -18,6 +18,7 @@ export default async function EditPersonPage() {
   return (
     <EditPersonClient
       copy={dictionary.personEditor}
+      apiErrors={dictionary.system.apiErrors}
       domainCopy={dictionary.domain}
       locale={DEFAULT_ADMIN_UI_LOCALE}
     />

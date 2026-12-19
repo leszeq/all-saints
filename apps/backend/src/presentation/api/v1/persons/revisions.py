@@ -16,7 +16,7 @@ from src.application.services.publication_revision_service import (
 )
 from src.domain.identity.models import User
 from src.infrastructure.db.session import get_db_session
-from src.presentation.api.v1.auth.router import require_permission
+from src.presentation.api.v1.auth.router import get_current_user, require_permission
 from src.presentation.api.v1.persons.schemas import (
     CreatePersonRevisionCommand,
     PersonRevisionSchema,
@@ -37,10 +37,17 @@ router = APIRouter()
 async def get_active_person_revision(
     person_id: uuid.UUID,
     db: AsyncSession = Depends(get_db_session),
-    current_user: User = Depends(require_permission("persons", "update")),
+    current_user: User = Depends(get_current_user),
 ) -> PersonRevisionSchema | None:
     """Load the active isolated revision without touching the live profile."""
-    del current_user
+    if not (
+        current_user.has_permission("persons", "update")
+        or current_user.has_permission("persons", "review")
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Wymagane uprawnienie persons:update lub persons:review",
+        )
     revision = await PublicationRevisionService(db).get_active_revision(person_id)
     return PersonRevisionSchema.model_validate(revision) if revision is not None else None
 
