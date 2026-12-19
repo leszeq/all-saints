@@ -23,7 +23,7 @@ test("pusty dzień kalendarza ma komunikat o braku opracowania", async ({ page, 
   expect(pageResponse?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Dzień czeka na opracowanie" })).toBeVisible();
   await expect(
-    page.getByText("W bazie nie ma jeszcze zweryfikowanych wpisów przypisanych do tej daty.", {
+    page.getByText("Nie ma jeszcze wpisów kalendarzowych dla tej daty.", {
       exact: false,
     }),
   ).toBeVisible();

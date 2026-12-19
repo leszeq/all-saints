@@ -480,7 +480,7 @@ const dictionary = {
     metadataDescription: "Przygotowywanie, recenzowanie i publikowanie rekordów.",
     kicker: "Redakcja",
     title: "Kolejka redakcyjna",
-    description: "Przygotuj szkice, przekaż je do recenzji i publikuj zweryfikowane rekordy.",
+    description: "Przygotuj szkice, przekaż je do recenzji i publikuj po decyzji redakcyjnej.",
     addRecordAction: "Dodaj nowy rekord",
     queueStateAriaLabel: "Stan kolejki",
     summary: {

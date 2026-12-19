@@ -344,7 +344,7 @@ const dictionary = {
       sourceFallback: "Dokument liturgiczny",
       emptyTitle: "Dzień czeka na opracowanie",
       emptyDescription:
-        "W bazie nie ma jeszcze zweryfikowanych wpisów przypisanych do tej daty. Sam dzień pozostaje częścią pełnego kalendarza 366 dni.",
+        "Nie ma jeszcze wpisów kalendarzowych dla tej daty. Kalendarz pokazuje każdy dzień roku, ale brak wpisu nie oznacza, że tego dnia nie przypada obchód.",
       wholeMonth: "Zobacz cały miesiąc",
     },
     observance: {
