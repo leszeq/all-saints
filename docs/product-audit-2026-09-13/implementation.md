@@ -33,7 +33,7 @@ Techniczna: **2/10 (niska)**; dane: **2/10**; utrzymanie: **1/10**. Są to koszt
 
 **Backend — endpointy, serwisy, schemas, permissions**
 
-Osobny publiczny `review_summary` DTO zawiera `source_count` oraz `last_reviewed_at`, bez zmiany dotychczasowego kształtu `quality_summary`. Liczba pochodzi z aktywnych przypisań źródeł; data pochodzi z wpisu `PUBLISH` w audycie aktualnie wybranej rewizji, z fallbackiem do publikacji legacy. Pole zachowuje planowaną nazwę API, natomiast portal nazywa tę datę „Opublikowano”, zgodnie z jej źródłem. Brak zdarzenia pozostaje `null`, więc sam status `published` nie wystarcza do wyświetlenia daty. Nie dodano migracji. Nadal otwarte: kontrakt capability i uporządkowanie `/health/info`, by nie przedstawiał samych flag konfiguracji jako wdrożonych funkcji.
+Osobny publiczny `review_summary` DTO zawiera `source_count` oraz `last_reviewed_at`, bez zmiany dotychczasowego kształtu `quality_summary`. Liczba pochodzi z aktywnych przypisań źródeł; data pochodzi z wpisu `PUBLISH` w audycie aktualnie wybranej rewizji, z fallbackiem do publikacji legacy. Pole zachowuje planowaną nazwę API, natomiast portal nazywa tę datę „Opublikowano”, zgodnie z jej źródłem. Brak zdarzenia pozostaje `null`, więc sam status `published` nie wystarcza do wyświetlenia daty. Nie dodano migracji. `/health/info` zwraca teraz rozróżnienie między implementacją, włączeniem i stanem funkcji; dawny booleanowy `features` jest rzutem zgodności, a flagi konfiguracji pozostają w chronionym `/api/v1/settings`.
 
 **Database — tabele, relacje, indeksy, migracje**
 

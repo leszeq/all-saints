@@ -13,6 +13,7 @@ from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
 
 from src.core.config import settings
+from src.infrastructure.ai.embeddings import get_embedding_service
 from src.infrastructure.cache.redis_client import check_redis_connection
 from src.infrastructure.db.session import check_db_connection
 
@@ -80,18 +81,49 @@ async def health_readiness() -> JSONResponse:
 @router.get(
     "/health/info",
     summary="Application info",
-    description="Returns detailed application information (non-sensitive).",
+    description=(
+        "Returns non-sensitive application metadata and deployed capability status. "
+        "This endpoint does not probe external dependency health; use /health/ready for that."
+    ),
 )
 async def health_info() -> dict[str, object]:
-    """Return non-sensitive application metadata."""
+    """Report deployed capabilities separately from their old boolean projection."""
+    embedding_provider = get_embedding_service().provider_name
+    ai_search_enabled = embedding_provider != "disabled"
+
+    capabilities: dict[str, dict[str, object]] = {
+        "ai_search": {
+            "implemented": True,
+            "enabled": ai_search_enabled,
+            "status": "configured" if ai_search_enabled else "provider_not_configured",
+            "provider_health_checked": False,
+        },
+        "maps": {
+            "implemented": False,
+            "enabled": False,
+            "status": "not_implemented",
+        },
+        "timeline": {
+            "implemented": True,
+            "enabled": True,
+            "status": "available",
+        },
+        "exports": {
+            "implemented": True,
+            "enabled": True,
+            "status": "available",
+        },
+    }
+    # Keep the existing boolean keys for clients that consume the original
+    # shape. The detailed capabilities object is authoritative; settings flags
+    # remain available from the authenticated /api/v1/settings endpoint.
+    features = {
+        name: bool(capability["enabled"]) for name, capability in capabilities.items()
+    }
     return {
         "app": settings.APP_NAME,
         "version": settings.APP_VERSION,
         "environment": settings.APP_ENV,
-        "features": {
-            "ai_search": settings.FEATURE_AI_SEARCH,
-            "maps": settings.FEATURE_MAPS,
-            "timeline": settings.FEATURE_TIMELINE,
-            "exports": settings.FEATURE_EXPORTS,
-        },
+        "capabilities": capabilities,
+        "features": features,
     }

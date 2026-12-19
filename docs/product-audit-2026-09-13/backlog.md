@@ -83,7 +83,7 @@ Homepage przypisuje wszystkim kartom verified, obiecuje NLP i przypisy do inform
 - [x] W minimum bez nowego endpointu: rozszerzono bezpieczne publiczne podsumowanie profilu.
 - [x] Osobne `review_summary` DTO udostępnia source_count i last_reviewed_at z audytu decyzji publikacyjnej dla aktualnej rewizji (legacy: audyt publikacji osoby), zachowując istniejący kształt `quality_summary`.
 - [x] Data publikacji jest wyświetlana wyłącznie na podstawie wpisu audytu, a nie samego statusu `published`.
-- [ ] Health/info powinien opisywać wdrożoną capability, a nie sam config flag.
+- [x] `/health/info` opisuje wdrożenie (`implemented`, `enabled`, `status`); `features` pozostaje zgodnym wstecz rzutem boolean, a flagi konfiguracyjne są dostępne przez `/api/v1/settings`.
 
 **Database**
 
