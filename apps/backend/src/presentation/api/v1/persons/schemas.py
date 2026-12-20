@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -220,10 +220,18 @@ class PersonPublicSourceSummarySchema(BaseModel):
     with_online_link: int
 
 
+class PersonPublicContentVersionSchema(BaseModel):
+    """Identify the exact public content source for citation and support."""
+
+    kind: Literal["revision", "legacy"]
+    number: int = Field(gt=0)
+
+
 class PersonPublicReviewSummarySchema(BaseModel):
     """Source coverage and actual publication decision metadata for a public profile."""
 
     source_count: int = 0
+    content_version: PersonPublicContentVersionSchema | None = None
     last_reviewed_at: datetime | None = Field(
         default=None,
         description="Timestamp of the latest audited publication decision; retained API field name.",

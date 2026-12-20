@@ -323,7 +323,7 @@ PATCH treści osoby published może zmienić live bez ponownej recenzji; tłumac
 
 **Definition of Done**
 
-- [ ] Publiczny profil wskazuje jednoznaczną wersję.
+- [x] Publiczny profil wskazuje jednoznaczną wersję snapshotu rewizji albo bazowej wersji legacy; cytowanie prowadzi do widocznego identyfikatora, a dotychczasowe kotwice `#wersja-N` zachowują działanie.
 - [ ] draft nie przecieka w źródłach, mediach ani search.
 - [ ] publikacja atomowa.
 - [ ] rollback tworzy nową wersję.

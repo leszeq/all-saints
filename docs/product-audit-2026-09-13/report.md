@@ -676,3 +676,29 @@ Kontrole bezpieczeństwa i operacyjne 037/038 to warunki wdrożenia każdego prz
 **10. Jak ma wyglądać produkt za dwa lata?** Czytelnik odnajduje osobę, widzi krótką odpowiedź i źródła, przechodzi do miejsca/zakonu/patronatu lub osi czasu. Badacz rozpoznaje niepewne daty i różne tradycje. Redaktor bezpiecznie opracowuje rewizje i importy. Kalendarz jawnie podaje edycję i podstawę wyniku. Partner otrzymuje stabilne dane. AI pomaga wyszukiwać i opracowywać, ale nie zastępuje autorstwa i recenzji.
 
 Nie wyznaczałbym sukcesu celem „najwięcej rekordów”. Wyznaczyłbym go liczbą udanych, powtarzalnych zadań użytkownika na wiarygodnej wiedzy oraz zdolnością redakcji do utrzymania tej jakości przy wzroście katalogu.
+
+# 35. Formalny postęp audytu — 20 grudnia 2026
+
+Postęp wykonania backlogu wynosi **186 z 322 jawnych kryteriów checklisty (57,8%)**. To prosty, nieważony wskaźnik ukończonych pól `[x]` w 16 priorytetowych epikach pliku `backlog.md`; nie jest oceną gotowości produktu, wagą ryzyka ani procentem zrealizowania wszystkich 40 planów implementacji.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 12 / 14 | 85,7% |
+| FEATURE-001 | 14 / 18 | 77,8% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 32 / 38 | 84,2% |
+| FEATURE-006 | 18 / 24 | 75,0% |
+| FEATURE-009 | 14 / 18 | 77,8% |
+| FEATURE-007 | 0 / 18 | 0,0% |
+| FEATURE-008 | 13 / 19 | 68,4% |
+| FEATURE-010 | 15 / 17 | 88,2% |
+| FEATURE-012 | 15 / 20 | 75,0% |
+| FEATURE-013 | 14 / 17 | 82,4% |
+| FEATURE-025 | 0 / 18 | 0,0% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **186 / 322** | **57,8%** |
+
+W tym kroku FEATURE-004 udostępnia publiczny identyfikator treści: numer wybranej rewizji albo bazowej wersji legacy. Widok pokazuje tę wersję, a kopiowane cytowanie wskazuje jej kotwicę; dotychczasowe kotwice `#wersja-N` nadal działają jako aliasy zgodności. Jedno kryterium DoD oznaczono jako ukończone. Pozostałe otwarte warunki FEATURE-004 to: pełne potwierdzenie granicy wszystkich writerów w minimum backendowym, outbox 036 po wprowadzeniu projekcji asynchronicznych, brak przecieku draftu we wszystkich publicznych projekcjach, atomowa publikacja, rollback przez utworzenie nowej wersji oraz zachowanie kontraktu odpowiedzi legacy w okresie migracji.

@@ -363,6 +363,13 @@ def public_revision_payload(person: Person) -> dict[str, Any] | None:
     return None
 
 
+def public_revision_number(person: Person) -> int | None:
+    """Return the selected published revision number, or ``None`` for legacy."""
+    if isinstance(person, PublishedPersonProjection):
+        return person.revision.revision_number
+    return None
+
+
 def _revision_uuid(value: object) -> uuid.UUID | None:
     """Parse a revision relation identifier without trusting payload input."""
     if value is None:

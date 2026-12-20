@@ -218,6 +218,24 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
   const sourcesTotal = Number(sourceSummary.total ?? publicSources.length);
   const reviewSummary = (person.review_summary as Record<string, unknown> | undefined) ?? {};
   const qualitySourceCount = Number(reviewSummary.source_count ?? sourcesTotal);
+  const contentVersion =
+    (reviewSummary.content_version as Record<string, unknown> | undefined) ?? {};
+  const contentVersionNumber = Number(contentVersion.number ?? person.version ?? 1);
+  const isRevisionVersion =
+    contentVersion.kind === "revision" &&
+    Number.isInteger(contentVersionNumber) &&
+    contentVersionNumber > 0;
+  const publicVersionNumber =
+    Number.isInteger(contentVersionNumber) && contentVersionNumber > 0
+      ? contentVersionNumber
+      : 1;
+  const publicVersionAnchor = isRevisionVersion
+    ? `rewizja-${publicVersionNumber}`
+    : `wersja-${publicVersionNumber}`;
+  const legacyCitationAnchor = `wersja-${Number(person.version) || 1}`;
+  const publicVersionLabel = isRevisionVersion
+    ? `${copy.revisionVersionLabel} ${publicVersionNumber}`
+    : `${copy.legacyVersionLabel} ${publicVersionNumber}`;
   const publishedAt = formatPublicationDate(reviewSummary.last_reviewed_at);
   const sourcePage = Number(person.sources_page ?? sourcesPage);
   const sourcePages = Number(person.sources_pages ?? 1);
@@ -312,13 +330,16 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
               )}
 
               <div className="flex flex-wrap items-center gap-3">
-                <span id={`wersja-${Number(person.version) || 1}`} className="text-xs text-burgundy-200">
-                  {copy.citationVersion} {Number(person.version) || 1}
+                {isRevisionVersion && (
+                  <span id={legacyCitationAnchor} className="sr-only" aria-hidden="true" />
+                )}
+                <span id={publicVersionAnchor} className="text-xs text-burgundy-200">
+                  {copy.publicVersionLabel}: {publicVersionLabel}
                 </span>
                 <PersonCitationButton
                   label={copy.citeProfile}
                   copiedLabel={copy.citationCopied}
-                  version={Number(person.version) || 1}
+                  anchorId={publicVersionAnchor}
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-burgundy-200">

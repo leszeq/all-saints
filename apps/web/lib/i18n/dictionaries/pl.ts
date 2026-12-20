@@ -549,7 +549,9 @@ const dictionary = {
     aliasesCollapse: "Ukryj aliasy",
     citeProfile: "Kopiuj cytowanie profilu",
     citationCopied: "Skopiowano adres cytowania",
-    citationVersion: "Wersja profilu",
+    publicVersionLabel: "Wersja publiczna",
+    revisionVersionLabel: "rewizja",
+    legacyVersionLabel: "wersja bazowa",
     sourceCountLabel: "Przypisane źródła",
     publishedAtLabel: "Opublikowano",
     commemorations: {

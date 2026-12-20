@@ -6,16 +6,16 @@ import { Check, Copy } from "lucide-react";
 export function PersonCitationButton({
   label,
   copiedLabel,
-  version,
+  anchorId,
 }: {
   label: string;
   copiedLabel: string;
-  version: number;
+  anchorId: string;
 }) {
   const [copied, setCopied] = useState(false);
 
   async function copyCitation() {
-    const citationUrl = `${window.location.origin}${window.location.pathname}#wersja-${version}`;
+    const citationUrl = `${window.location.origin}${window.location.pathname}#${anchorId}`;
     try {
       await navigator.clipboard.writeText(citationUrl);
       setCopied(true);

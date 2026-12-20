@@ -444,7 +444,9 @@ export interface WebDictionary {
     aliasesCollapse: string;
     citeProfile: string;
     citationCopied: string;
-    citationVersion: string;
+    publicVersionLabel: string;
+    revisionVersionLabel: string;
+    legacyVersionLabel: string;
     sourceCountLabel: string;
     publishedAtLabel: string;
     commemorations: {
