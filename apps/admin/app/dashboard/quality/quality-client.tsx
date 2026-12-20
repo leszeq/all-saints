@@ -289,7 +289,12 @@ function IssuesPanel({
                   <tr key={record.id} className="align-top hover:bg-muted/20">
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
-                        <SaintAvatar name={record.canonical_name} avatar={record.avatar} className="h-10 w-10 text-xs" />
+                        <SaintAvatar
+                          name={record.canonical_name}
+                          avatar={record.avatar}
+                          privatePreview={record.status !== "published"}
+                          className="h-10 w-10 text-xs"
+                        />
                         <div className="min-w-0">
                           <Link href={`/dashboard/persons/${record.id}`} className="block max-w-64 truncate font-medium hover:text-primary">
                             {record.canonical_name}
@@ -401,7 +406,12 @@ function DuplicatesPanel({
           <div className="divide-y divide-border">
             {group.persons.map((person) => (
               <div key={person.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
-                <SaintAvatar name={person.canonical_name} avatar={person.avatar} className="h-10 w-10 text-xs" />
+                <SaintAvatar
+                  name={person.canonical_name}
+                  avatar={person.avatar}
+                  privatePreview={person.status !== "published"}
+                  className="h-10 w-10 text-xs"
+                />
                 <div className="min-w-0 flex-1">
                   <Link href={`/dashboard/persons/${person.id}`} className="font-medium hover:text-primary">
                     {person.canonical_name}
@@ -503,7 +513,12 @@ function SourcesPanel({
             <ul className="divide-y divide-border">
               {undocumentedProfiles.map((person) => (
                 <li key={person.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
-                  <SaintAvatar name={person.canonical_name} avatar={person.avatar} className="h-10 w-10 text-xs" />
+                  <SaintAvatar
+                    name={person.canonical_name}
+                    avatar={person.avatar}
+                    privatePreview={person.status !== "published"}
+                    className="h-10 w-10 text-xs"
+                  />
                   <div className="min-w-0 flex-1">
                     <Link href={`/dashboard/persons/${person.id}`} className="font-medium hover:text-primary">
                       {person.canonical_name}

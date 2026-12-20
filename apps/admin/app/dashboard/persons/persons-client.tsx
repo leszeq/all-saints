@@ -295,6 +295,7 @@ export function PersonsClient({
                       <SaintAvatar
                         name={p.canonical_name}
                         avatar={p.avatar}
+                        privatePreview={p.status !== "published"}
                         className="h-10 w-10 text-xs"
                       />
                       <div className="min-w-0">

@@ -212,6 +212,7 @@ export function PersonDetailClient({
           <SaintAvatar
             name={person.canonical_name}
             avatar={person.avatar}
+            privatePreview={person.status !== "published"}
             className="h-16 w-16 text-lg"
           />
           <div>

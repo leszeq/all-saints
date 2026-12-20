@@ -337,7 +337,12 @@ export function EditorialDashboardClient({
           <div className="mt-4 divide-y divide-border">
             {dashboard.recent_records.map((person) => (
               <div key={person.id} className="flex items-center gap-3 py-3">
-                <SaintAvatar name={person.canonical_name} avatar={person.avatar} className="h-8 w-8 text-[10px]" />
+                <SaintAvatar
+                  name={person.canonical_name}
+                  avatar={person.avatar}
+                  privatePreview={person.status !== "published"}
+                  className="h-8 w-8 text-[10px]"
+                />
                 <div className="min-w-0 flex-1">
                   <Link href={`/dashboard/persons/${person.id}`} className="block truncate text-xs font-medium hover:text-primary">
                     {person.canonical_name}

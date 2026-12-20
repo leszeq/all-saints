@@ -368,7 +368,12 @@ export function EditorialQueueClient({
                   <tr key={item.id} className="align-top hover:bg-muted/20">
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
-                        <SaintAvatar name={item.canonical_name} avatar={item.avatar} className="h-10 w-10 text-xs" />
+                        <SaintAvatar
+                          name={item.canonical_name}
+                          avatar={item.avatar}
+                          privatePreview={item.status !== "published"}
+                          className="h-10 w-10 text-xs"
+                        />
                         <div className="min-w-0">
                           <Link href={`/dashboard/persons/${item.id}`} className="block max-w-64 truncate font-medium hover:text-primary">{item.canonical_name}</Link>
                           <p className="mt-1 text-xs text-muted-foreground">
