@@ -679,12 +679,12 @@ Nie wyznaczałbym sukcesu celem „najwięcej rekordów”. Wyznaczyłbym go lic
 
 # 35. Formalny postęp audytu — 20 grudnia 2026
 
-Postęp wykonania backlogu wynosi **197 z 324 jawnych kryteriów checklisty (60,8%)**. To prosty, nieważony wskaźnik ukończonych pól `[x]` w 16 priorytetowych epikach pliku `backlog.md`; nie jest oceną gotowości produktu, wagą ryzyka ani procentem zrealizowania wszystkich 40 planów implementacji.
+Postęp wykonania backlogu wynosi **199 z 324 jawnych kryteriów checklisty (61,4%)**. To prosty, nieważony wskaźnik ukończonych pól `[x]` w 16 priorytetowych epikach pliku `backlog.md`; nie jest oceną gotowości produktu, wagą ryzyka ani procentem zrealizowania wszystkich 40 planów implementacji.
 
 | FEATURE | Ukończone kryteria | Postęp |
 |---|---:|---:|
-| FEATURE-005 | 12 / 14 | 85,7% |
-| FEATURE-001 | 14 / 18 | 77,8% |
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 15 / 18 | 83,3% |
 | FEATURE-002 | 19 / 19 | 100,0% |
 | FEATURE-003 | 20 / 20 | 100,0% |
 | FEATURE-004 | 39 / 40 | 97,5% |
@@ -699,6 +699,6 @@ Postęp wykonania backlogu wynosi **197 z 324 jawnych kryteriów checklisty (60,
 | FEATURE-037 | 0 / 18 | 0,0% |
 | FEATURE-038 | 0 / 22 | 0,0% |
 | FEATURE-016 | 0 / 22 | 0,0% |
-| **Łącznie** | **197 / 324** | **60,8%** |
+| **Łącznie** | **199 / 324** | **61,4%** |
 
-W ostatnich przyrostach FEATURE-004 otrzymał jawny publiczny identyfikator treści, audytowany rollback jako nowy draft oraz separację publicznego dostępu do plików avatara od chronionego podglądu redakcyjnego. Publiczne źródła i wyszukiwanie korzystają z rewizji wskazanej do publikacji. Uzupełniono audyt zapisów wewnętrznych sugestii AI i potwierdzono atomowość publikacji oraz addytywną zgodność kontraktu legacy. FEATURE-004 ma **39/40 kryteriów (97,5%)**. Jedyny odroczony punkt to outbox dla asynchronicznych projekcji publikacji: obecnie takie projekcje nie są uruchamiane przez publikację, więc outbox należy dodać razem z pierwszym takim konsumentem. W FEATURE-006 udokumentowano konfigurację domeny produkcyjnej, potwierdzono self-canonical, trwałe przekierowanie po zmianie sluga i politykę indeksowania faset; sekcja ma teraz **22/24 kryteria (91,7%)**. Cache/shardowanie sitemap i doprecyzowanie kryterium „wartościowych stron” pozostają otwarte.
+W ostatnich przyrostach FEATURE-004 otrzymał jawny publiczny identyfikator treści, audytowany rollback jako nowy draft oraz separację publicznego dostępu do plików avatara od chronionego podglądu redakcyjnego. Publiczne źródła i wyszukiwanie korzystają z rewizji wskazanej do publikacji. Uzupełniono audyt zapisów wewnętrznych sugestii AI i potwierdzono atomowość publikacji oraz addytywną zgodność kontraktu legacy. FEATURE-004 ma **39/40 kryteriów (97,5%)**. Jedyny odroczony punkt to outbox dla asynchronicznych projekcji publikacji: obecnie takie projekcje nie są uruchamiane przez publikację, więc outbox należy dodać razem z pierwszym takim konsumentem. W FEATURE-006 udokumentowano konfigurację domeny produkcyjnej, potwierdzono self-canonical, trwałe przekierowanie po zmianie sluga i politykę indeksowania faset; sekcja ma teraz **22/24 kryteria (91,7%)**. Cache/shardowanie sitemap i doprecyzowanie kryterium „wartościowych stron” pozostają otwarte. W FEATURE-005 potwierdzono brak zmian kontraktu backendowego; jedyny otwarty punkt tego epiku to dodatkowe CSP z FEATURE-038. FEATURE-001 odnotowuje, że nie wprowadzono nowych usług; trzy pozostałe punkty w tej sekcji wymagają testów backendowych, frontendu i E2E.

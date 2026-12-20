@@ -35,7 +35,7 @@ JSON.stringify w script dangerouslySetInnerHTML nie neutralizuje zamknięcia zna
 
 **Tests**
 
-- [ ] Backend: bez nowych testów gdy kontrakt bez zmian.
+- [x] Backend: API i jego kontrakt nie zmieniają się w tym poprawionym rendererze JSON-LD, więc nie dodajemy testów backendowych.
 - [x] Frontend: payload zawierający zamknięcie script, Unicode i cudzysłowy.
 - [x] E2E na fixture izolowanym: jedno script JSON-LD, parsowalny payload i brak dodatkowego elementu/wykonania.
 
@@ -105,7 +105,7 @@ Homepage przypisuje wszystkim kartom verified, obiecuje NLP i przypisy do inform
 
 **Infrastructure**
 
-- [ ] Brak nowych usług.
+- [x] Brak nowych usług: realizacja wykorzystuje istniejące API, bazę i aplikacje webowe; nie wprowadzono osobnego serwisu infrastrukturalnego.
 
 **Definition of Done**
 
