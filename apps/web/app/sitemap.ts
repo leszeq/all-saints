@@ -1,21 +1,28 @@
 import type { MetadataRoute } from "next";
+import { unstable_cache } from "next/cache";
 import { fetchOrders, fetchPublicPersonIndex } from "@/lib/api";
 import { absoluteSiteUrl } from "@/lib/site-url";
+import { isSitemapOrderIndexable, isSitemapProfileIndexable } from "@/lib/sitemap-policy";
 
-// The public index changes when a profile is published or removed. Keep this
-// metadata route dynamic so crawlers see the current set of public profiles
-// without waiting for a build-time snapshot to expire.
+// Render the sitemap response on request while caching its expensive API data.
+// Production relies on the durable outbox; local development keeps a short TTL
+// so the sitemap also converges when a Celery worker is not running.
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+const SITEMAP_DATA_TTL_SECONDS = process.env.NODE_ENV === "development" ? 5 : 3600;
 
 type SitemapPerson = {
   slug?: string;
   updated_at?: string;
+  indexable?: boolean;
 };
 
 type SitemapOrder = {
   slug?: string;
   updated_at?: string;
+  description?: string | null;
+  mission?: string | null;
+  history?: string | null;
 };
 
 type PersonPage = {
@@ -45,6 +52,18 @@ async function fetchAllPersons(): Promise<SitemapPerson[]> {
   return people;
 }
 
+const getCachedSitemapData = unstable_cache(
+  async () => {
+    const [people, orders] = await Promise.all([
+      fetchAllPersons(),
+      fetchOrders() as Promise<SitemapOrder[]>,
+    ]);
+    return { people, orders };
+  },
+  ["public-sitemap-data-v1"],
+  { tags: ["public-sitemap"], revalidate: SITEMAP_DATA_TTL_SECONDS },
+);
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     { url: absoluteSiteUrl("/"), changeFrequency: "weekly", priority: 1 },
@@ -54,15 +73,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const [people, orders] = await Promise.all([
-      fetchAllPersons(),
-      fetchOrders() as Promise<SitemapOrder[]>,
-    ]);
+    const { people, orders } = await getCachedSitemapData();
 
     return [
       ...staticEntries,
       ...people
-        .filter((person): person is SitemapPerson & { slug: string } => Boolean(person.slug))
+        .filter((person): person is SitemapPerson & { slug: string } =>
+          isSitemapProfileIndexable(person),
+        )
         .map((person) => ({
           url: absoluteSiteUrl(`/swieci/${encodeURIComponent(person.slug)}`),
           lastModified: lastModified(person.updated_at),
@@ -70,7 +88,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           priority: 0.8,
         })),
       ...orders
-        .filter((order): order is SitemapOrder & { slug: string } => Boolean(order.slug))
+        .filter((order): order is SitemapOrder & { slug: string } => isSitemapOrderIndexable(order))
         .map((order) => ({
           url: absoluteSiteUrl(`/zakony/${encodeURIComponent(order.slug)}`),
           lastModified: lastModified(order.updated_at),

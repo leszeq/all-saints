@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const adminUrl = process.env.E2E_ADMIN_URL ?? "http://localhost:3000";
 const webUrl = process.env.E2E_WEB_URL ?? "http://localhost:3001";
+const webHost = process.env.E2E_WEB_HOST ?? "localhost";
 
 function portFromUrl(value: string, fallback: string): string {
   try {
@@ -47,7 +48,7 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: `NEXT_DIST_DIR=${webDistDir} npm --prefix ../web run dev -- --hostname localhost --port ${webPort}`,
+      command: `NEXT_DIST_DIR=${webDistDir} npm --prefix ../web run dev -- --hostname ${webHost} --port ${webPort}`,
       url: webUrl,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

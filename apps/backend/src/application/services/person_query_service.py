@@ -51,6 +51,7 @@ class PublicIndexItem:
     id: uuid.UUID
     slug: str
     updated_at: datetime
+    indexable: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -1056,11 +1057,37 @@ class PersonQueryService:
         cursor: str | None = None,
         limit: int = 100,
     ) -> PublicIndexPage:
-        """Return lightweight published profile URLs in stable cursor order."""
+        """Return published URL metadata and its sitemap content eligibility.
+
+        A profile is eligible for sitemap inclusion when it has a non-blank
+        summary or biography in a core locale or active translation. There is
+        no arbitrary character threshold: editorial value remains a review
+        decision, while this gate removes empty/thin placeholder pages.
+        """
         if not 1 <= limit <= 500:
             raise ValueError("Limit indeksu publicznego musi mieścić się w zakresie 1–500")
 
-        query = select(Person.id, Person.slug, Person.updated_at).where(
+        def has_text(column: InstrumentedAttribute[str | None]) -> ColumnElement[bool]:
+            without_whitespace = func.regexp_replace(column, "[[:space:]]", "", "g")
+            return and_(column.is_not(None), func.length(without_whitespace) > 0)
+
+        has_active_translation = Person.translations.any(
+            and_(
+                PersonTranslation.deleted_at.is_(None),
+                or_(
+                    has_text(PersonTranslation.summary),
+                    has_text(PersonTranslation.biography),
+                ),
+            )
+        )
+        indexable = or_(
+            has_text(Person.summary_pl),
+            has_text(Person.biography_pl),
+            has_text(Person.summary_en),
+            has_text(Person.biography_en),
+            has_active_translation,
+        )
+        query = select(Person.id, Person.slug, Person.updated_at, indexable.label("indexable")).where(
             Person.status == PublicationStatus.PUBLISHED.value,
             Person.deleted_at.is_(None),
         )
@@ -1077,8 +1104,8 @@ class PersonQueryService:
         has_more = len(rows) > limit
         rows = rows[:limit]
         items = [
-            PublicIndexItem(id=person_id, slug=slug, updated_at=updated_at)
-            for person_id, slug, updated_at in rows
+            PublicIndexItem(id=person_id, slug=slug, updated_at=updated_at, indexable=indexable)
+            for person_id, slug, updated_at, indexable in rows
         ]
         next_cursor = (
             _encode_public_index_cursor(items[-1].updated_at, items[-1].id) if has_more else None

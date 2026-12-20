@@ -99,13 +99,13 @@ Homepage przypisuje wszystkim kartom verified, obiecuje NLP i przypisy do inform
 
 **Tests**
 
-- [ ] Backend: kontrakt capability i jakości.
-- [ ] Frontend: warunkowy badge dla danych z/bez recenzji.
-- [ ] E2E: opublikowany profil bez źródła nie ma etykiety zweryfikowany.
+- [x] Backend: kontrakt capability/jakości profilu i `review_summary` sprawdza liczbę źródeł, wersję treści oraz datę z audytu (w tym brak daty bez pasującego wpisu).
+- [x] Frontend: test potwierdza warunkową datę publikacji dla danych z/bez recenzji i odrzucenie niepoprawnej daty.
+- [x] E2E: opublikowany profil po usunięciu przypisania źródła ma pustą bibliografię i nie pokazuje etykiety „Zweryfikowany”.
 
 **Infrastructure**
 
-- [x] Brak nowych usług: realizacja wykorzystuje istniejące API, bazę i aplikacje webowe; nie wprowadzono osobnego serwisu infrastrukturalnego.
+- [x] Outbox korzysta z istniejących PostgreSQL, Redis i Celery; nie dodano osobnego brokera ani systemu eventowego. Worker i scheduler działają jako kontenery istniejącej platformy.
 
 **Definition of Done**
 
@@ -321,7 +321,7 @@ PATCH treści osoby published może zmienić live bez ponownej recenzji; tłumac
 **Infrastructure**
 
 - [x] Po publikacji invalidacja cache: endpoint publikacji rewizji czyści przestrzeń Redis `saints:calendar:*` po udanej publikacji; awaria Redis pozostaje fail-open, a TTL ogranicza ewentualne dane nieaktualne.
-- [ ] outbox 036 dla asynchronicznych projekcji publikacji; obecnie publikacja nie dispatchuje takich zadań, a invalidacja kalendarza jest synchroniczna i bezpośrednia.
+- [x] Outbox dla projekcji publicznego indeksu: publikacja rewizji, publikacja legacy, zmiana publicznego sluga, soft-delete i restore zapisują zdarzenie w tej samej transakcji; Celery worker ponawia invalidację tagu sitemapy aż web potwierdzi odświeżenie. Dostarczenie jest at-least-once, a invalidacja idempotentna.
 
 **Definition of Done**
 
@@ -361,7 +361,7 @@ Brak kompletnego canonical/sitemap/robots; profil może działać pod slug i UUI
 
 **Backend**
 
-- [x] GET /public-index/persons?cursor z lekkim PublicIndexItem(id,slug,updated_at).
+- [x] GET /public-index/persons?cursor z lekkim PublicIndexItem(id,slug,updated_at,indexable).
 - [x] tylko published. Obsługa aliasu sluga/redirect target.
 - [x] nie używać pełnych biografii do sitemap.
 
@@ -391,13 +391,13 @@ Brak kompletnego canonical/sitemap/robots; profil może działać pod slug i UUI
 
 **Infrastructure**
 
-- [ ] Cache sitemap, ewentualne shardowanie.
+- [x] Cache sitemap: dane sitemapy są cache’owane przez Next na godzinę i natychmiast invalidowane przez outbox; lokalny development ma 5-sekundowy fallback TTL, gdy worker nie jest uruchomiony. Shardowanie pozostaje opcjonalne.
 - [x] domena produkcyjna z konfiguracji: `NEXT_PUBLIC_SITE_URL` zasila metadataBase, canonical, robots i sitemap; jest udokumentowana w `.env.example` i przekazywana jako argument produkcyjnego builda z `PUBLIC_WEB_ORIGIN`.
 
 **Definition of Done**
 
 - [x] Jedno kanoniczne URL na profil: publiczna strona emituje self-canonical po slugu, a UUID przekierowuje do tego adresu; potwierdzają to test E2E crawlera i test API.
-- [ ] sitemap tylko publiczne wartościowe strony.
+- [x] Sitemap zawiera statyczne strony bazowe oraz profile osób z niepustym streszczeniem/biografią w języku podstawowym lub aktywnym tłumaczeniu; profile bez tekstu oraz puste strony zakonów są pomijane. Reguła nie używa arbitralnego progu liczby znaków.
 - [x] zmiana sluga zachowuje wejścia: zapisuje się trwały redirect starego sluga, potwierdzony testem integracyjnym.
 - [x] polityka faset opisana i testowana: strony bazowe katalogów są indeksowalne, a parametry wyszukiwania, filtrów i paginacji mają `noindex, follow`; reguła ma testy jednostkowe.
 

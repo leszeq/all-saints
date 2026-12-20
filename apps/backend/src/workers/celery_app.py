@@ -11,7 +11,10 @@ Workers process background jobs for:
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from celery import Celery
+from celery.schedules import schedule
 
 from src.core.config import settings
 
@@ -32,6 +35,7 @@ def create_celery_app() -> Celery:
             "src.workers.tasks.ai",
             "src.workers.tasks.maintenance",
             "src.workers.tasks.notifications",
+            "src.workers.tasks.outbox",
         ],
     )
 
@@ -74,7 +78,12 @@ def create_celery_app() -> Celery:
         # Periodic maintenance is intentionally disabled until each task has a
         # real database implementation and an integration test. Scheduling a
         # no-op as "completed" would make operational monitoring misleading.
-        beat_schedule={},
+        beat_schedule={
+            "dispatch-public-index-outbox": {
+                "task": "src.workers.tasks.outbox.dispatch_public_index_events",
+                "schedule": schedule(run_every=timedelta(seconds=5)),
+            },
+        },
     )
 
     return app

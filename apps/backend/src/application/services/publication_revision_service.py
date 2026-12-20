@@ -22,6 +22,7 @@ from src.application.services.person_snapshot import (
     lock_person_for_snapshot,
     serialize_person_snapshot,
 )
+from src.application.services.publication_outbox import enqueue_public_profile_changed
 from src.application.services.publication_policy import PublicationPolicy
 from src.domain.hagiography.models import (
     Person,
@@ -850,6 +851,12 @@ class PublicationRevisionService:
         person.published_revision_id = revision.id
         person.updated_at = datetime.now(UTC)
         await self.db.flush()
+        enqueue_public_profile_changed(
+            self.db,
+            person,
+            action="published",
+            revision_id=revision.id,
+        )
 
         previous_version = revision.version
         previous_status = revision.status

@@ -702,3 +702,37 @@ Postęp wykonania backlogu wynosi **199 z 324 jawnych kryteriów checklisty (61,
 | **Łącznie** | **199 / 324** | **61,4%** |
 
 W ostatnich przyrostach FEATURE-004 otrzymał jawny publiczny identyfikator treści, audytowany rollback jako nowy draft oraz separację publicznego dostępu do plików avatara od chronionego podglądu redakcyjnego. Publiczne źródła i wyszukiwanie korzystają z rewizji wskazanej do publikacji. Uzupełniono audyt zapisów wewnętrznych sugestii AI i potwierdzono atomowość publikacji oraz addytywną zgodność kontraktu legacy. FEATURE-004 ma **39/40 kryteriów (97,5%)**. Jedyny odroczony punkt to outbox dla asynchronicznych projekcji publikacji: obecnie takie projekcje nie są uruchamiane przez publikację, więc outbox należy dodać razem z pierwszym takim konsumentem. W FEATURE-006 udokumentowano konfigurację domeny produkcyjnej, potwierdzono self-canonical, trwałe przekierowanie po zmianie sluga i politykę indeksowania faset; sekcja ma teraz **22/24 kryteria (91,7%)**. Cache/shardowanie sitemap i doprecyzowanie kryterium „wartościowych stron” pozostają otwarte. W FEATURE-005 potwierdzono brak zmian kontraktu backendowego; jedyny otwarty punkt tego epiku to dodatkowe CSP z FEATURE-038. FEATURE-001 odnotowuje, że nie wprowadzono nowych usług; trzy pozostałe punkty w tej sekcji wymagają testów backendowych, frontendu i E2E.
+
+# 36. Formalny postęp audytu — 20 grudnia 2026, aktualizacja
+
+Postęp checklisty wzrósł do **205 z 324 kryteriów (63,3%)**. To nieważony wskaźnik `[x]` w 16 epikach backlogu, nie procent gotowości całego produktu.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 18 / 18 | 100,0% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 40 / 40 | 100,0% |
+| FEATURE-006 | 24 / 24 | 100,0% |
+| FEATURE-009 | 14 / 18 | 77,8% |
+| FEATURE-007 | 0 / 18 | 0,0% |
+| FEATURE-008 | 13 / 19 | 68,4% |
+| FEATURE-010 | 15 / 17 | 88,2% |
+| FEATURE-012 | 15 / 20 | 75,0% |
+| FEATURE-013 | 14 / 17 | 82,4% |
+| FEATURE-025 | 0 / 18 | 0,0% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **205 / 324** | **63,3%** |
+
+W FEATURE-001 uzupełniono i uruchomiono trzy brakujące kryteria testowe: kontrakt backendowego `review_summary` (źródła, wersja treści, data audytu i brak daty bez pasującego wpisu), frontendową regułę warunkowej etykiety oraz E2E sprawdzające profil po usunięciu źródła.
+
+W FEATURE-004 dodano transakcyjny outbox dla publikacji rewizji i profilu legacy, zmiany publicznego sluga, soft-delete oraz restore. Worker Celery odpytuje PostgreSQL co 5 sekund, używa blokady `SKIP LOCKED`, lease i backoff; chroniony endpoint Next invaliduje tag sitemapy i `/sitemap.xml`. Dostarczenie pozostaje at-least-once, a invalidacja jest idempotentna. Wykryto i naprawiono konflikt puli async SQLAlchemy z pętlami tworzonymi przez zadania Celery; zadania AI i outbox współdzielą teraz pętlę na proces. W osobnym uruchomieniu E2E worker otrzymał HTTP 200 z endpointu Next i oznaczył event jako przetworzony. Lokalna migracja `0032_transactional_outbox` została zastosowana; produkcyjne wdrożenie migracji nie było wykonywane.
+
+W FEATURE-006 dane sitemapy są cache’owane przez godzinę w produkcji i 5 sekund w development, z natychmiastową invalidacją przez outbox. Osoba wchodzi do sitemap tylko wtedy, gdy ma niepuste streszczenie lub biografię w treści podstawowej albo aktywnym tłumaczeniu. Zakon wymaga opisu, misji lub historii. Puste treści i same białe znaki nie przechodzą bramki; próg liczby znaków nie jest używany. Shardowanie pozostaje opcjonalne.
+
+CSP dla FEATURE-038 zależnej od FEATURE-005 uruchomiono wyłącznie w trybie **Report-Only**: per-request nonce, `strict-dynamic`, blokada skryptów inline przez atrybut i ograniczony origin API. Wymuszanie CSP oraz nagłówki reverse proxy nie zostały wdrożone ani zweryfikowane i pozostają otwartą pracą FEATURE-038. Dlatego dodatkowe kryterium CSP FEATURE-005 pozostaje jedynym niezrealizowanym kryterium tego epiku.
+
+Weryfikacja tej iteracji: backendowy zestaw outbox/public index/source testów **19/19**; testy jednostkowe web **12/12**; E2E crawler/publikacja/usunięcie/nonce/JSON-LD **4/4**; TypeScript i lint aplikacji web oraz admina przeszły. Pełny backend suite i wdrożenie produkcyjne nie były częścią tego sprawdzenia.

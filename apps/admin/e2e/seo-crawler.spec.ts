@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 
 const apiUrl = process.env.E2E_API_URL ?? "http://localhost:8000/api/v1";
 const webUrl = process.env.E2E_WEB_URL ?? "http://localhost:3001";
+const adminUrl = process.env.E2E_ADMIN_URL ?? "http://localhost:3000";
 const password = process.env.E2E_PASSWORD ?? "DemoE2E123!";
 
 const accounts = {
@@ -13,6 +14,7 @@ const accounts = {
 type PublicIndexItem = {
   id: string;
   slug: string;
+  indexable?: boolean;
 };
 
 type LoginResponse = {
@@ -34,13 +36,21 @@ function sitemapLocations(xml: string): string[] {
 }
 
 async function getFirstPublicPerson(request: APIRequestContext): Promise<PublicIndexItem> {
-  const response = await request.get(`${apiUrl}/public-index/persons?limit=1`);
-  expect(response.status(), "public index API powinien być dostępny").toBe(200);
-  const payload = (await response.json()) as { items?: PublicIndexItem[] };
-  const person = payload.items?.[0];
-  expect(person, "fixture musi zawierać opublikowany profil").toBeTruthy();
-  if (!person) throw new Error("Brak opublikowanego profilu w publicznym indeksie");
-  return person;
+  let cursor: string | null = null;
+  do {
+    const response = await request.get(`${apiUrl}/public-index/persons`, {
+      params: { limit: 100, ...(cursor ? { cursor } : {}) },
+    });
+    expect(response.status(), "public index API powinien być dostępny").toBe(200);
+    const payload = (await response.json()) as {
+      items?: PublicIndexItem[];
+      next_cursor?: string | null;
+    };
+    const person = payload.items?.find((item) => item.indexable === true);
+    if (person) return person;
+    cursor = payload.next_cursor ?? null;
+  } while (cursor);
+  throw new Error("Brak opublikowanego, merytorycznego profilu w publicznym indeksie");
 }
 
 async function loginAs(request: APIRequestContext, email: string): Promise<string> {
@@ -85,6 +95,11 @@ test("crawler endpoints expose one canonical public profile URL", async ({ page,
   });
   expect(canonicalResponse.status()).toBe(200);
   const canonicalHtml = await canonicalResponse.text();
+  const csp = canonicalResponse.headers()["content-security-policy-report-only"];
+  expect(csp, "publiczna strona powinna wysyłać CSP w trybie report-only").toContain("script-src");
+  const nonce = csp?.match(/'nonce-([^']+)'/)?.[1];
+  expect(nonce, "CSP powinno mieć świeży nonce").toBeTruthy();
+  expect(canonicalHtml).toContain(`nonce="${nonce}"`);
   const canonicalHref = canonicalHtml.match(/<link rel="canonical" href="([^"]+)"/i)?.[1];
   expect(canonicalHref, "profil powinien mieć link canonical").toBeTruthy();
   expect(new URL(canonicalHref!, webUrl).pathname).toBe(profilePath);
@@ -94,7 +109,15 @@ test("crawler endpoints expose one canonical public profile URL", async ({ page,
   await expect(page).toHaveURL(new URL(profilePath, webUrl).toString());
 });
 
-test("publikacja i usunięcie profilu odświeżają sitemapę", async ({ request }) => {
+test("panel administratora wysyła CSP w trybie report-only", async ({ request }) => {
+  const response = await request.get(`${adminUrl}/login`);
+  expect(response.status()).toBe(200);
+  const policy = response.headers()["content-security-policy-report-only"];
+  expect(policy).toContain("script-src");
+  expect(policy).toContain("object-src 'none'");
+});
+
+test("publikacja i usunięcie odświeżają sitemapę; profil bez źródeł nie pokazuje weryfikacji", async ({ request, page }) => {
   const editorToken = await loginAs(request, accounts.editor);
   const reviewerToken = await loginAs(request, accounts.reviewer);
   const uniqueSuffix = `${Date.now()}-${test.info().workerIndex}`;
@@ -135,6 +158,7 @@ test("publikacja i usunięcie profilu odświeżają sitemapę", async ({ request
       },
     });
     expect(sourceResponse.status()).toBe(201);
+    const sourceLink = (await sourceResponse.json()) as { id: string };
 
     const publishResponse = await request.post(
       `${apiUrl}/editorial/queue/${person.id}/transition`,
@@ -148,6 +172,18 @@ test("publikacja i usunięcie profilu odświeżają sitemapę", async ({ request
     await expect.poll(() => sitemapHasProfile(request, person!.slug)).toBe(true);
 
     const adminToken = await loginAs(request, accounts.admin);
+    const sourceDeleteResponse = await request.delete(
+      `${apiUrl}/sources/person-links/${person.id}/${sourceLink.id}`,
+      { headers: authorization(adminToken) },
+    );
+    expect(sourceDeleteResponse.status()).toBe(204);
+
+    const publicPersonResponse = await request.get(`${apiUrl}/persons/${person.slug}`);
+    expect(publicPersonResponse.status()).toBe(200);
+    expect((await publicPersonResponse.json()).sources).toEqual([]);
+    await page.goto(`${webUrl}/swieci/${person.slug}`);
+    await expect(page.getByText("Zweryfikowany", { exact: true })).toHaveCount(0);
+
     const deleteResponse = await request.delete(`${apiUrl}/persons/${person.id}`, {
       headers: authorization(adminToken),
     });

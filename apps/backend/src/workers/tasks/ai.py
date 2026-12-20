@@ -11,35 +11,17 @@ Background tasks for AI-powered processing:
 
 from __future__ import annotations
 
-import asyncio
 import uuid
-from collections.abc import Coroutine
-from typing import Any, TypeVar
+from typing import Any
 
 from celery import Task
 from celery.utils.log import get_task_logger
 from sqlalchemy import func, select
 
+from src.workers.async_runner import run_async as _run_async
 from src.workers.task_decorators import typed_shared_task
 
 logger = get_task_logger(__name__)
-T = TypeVar("T")
-
-
-# ==============================================================================
-# HELPERS
-# ==============================================================================
-
-
-def _run_async(coro: Coroutine[Any, Any, T]) -> T:
-    """Run async code in Celery worker (sync context)."""
-    loop = asyncio.new_event_loop()
-    try:
-        asyncio.set_event_loop(loop)
-        return loop.run_until_complete(coro)
-    finally:
-        loop.close()
-        asyncio.set_event_loop(None)
 
 
 # ==============================================================================

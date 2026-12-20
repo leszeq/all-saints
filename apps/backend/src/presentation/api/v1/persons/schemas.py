@@ -281,11 +281,12 @@ class PersonFacetCountsSchema(BaseModel):
 
 
 class PublicIndexItemSchema(BaseModel):
-    """Minimal public profile URL projection for crawlers."""
+    """Minimal public profile URL projection with a content-value SEO gate."""
 
     id: uuid.UUID
     slug: str
     updated_at: datetime
+    indexable: bool
 
     model_config = ConfigDict(from_attributes=True)
 

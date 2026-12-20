@@ -135,6 +135,7 @@ class Settings(BaseSettings):
             ("APP_SECRET_KEY", self.APP_SECRET_KEY, 32),
             ("JWT_SECRET_KEY", self.JWT_SECRET_KEY, 32),
             ("POSTGRES_PASSWORD", self.POSTGRES_PASSWORD, 16),
+            ("PUBLIC_INDEX_REVALIDATION_SECRET", self.PUBLIC_INDEX_REVALIDATION_SECRET, 32),
         )
         for field_name, value, minimum_length in protected_values:
             normalized = value.strip().lower().replace("-", "_")
@@ -174,6 +175,8 @@ class Settings(BaseSettings):
     # ── Celery ─────────────────────────────────────────────────────────────────
     CELERY_BROKER_URL: str = "redis://localhost:6379/1"
     CELERY_RESULT_BACKEND: str = "redis://localhost:6379/2"
+    PUBLIC_INDEX_REVALIDATION_URL: str = "http://localhost:3000/api/internal/revalidate-public-index"
+    PUBLIC_INDEX_REVALIDATION_SECRET: str = ""
 
     # ── JWT Authentication ─────────────────────────────────────────────────────
     JWT_SECRET_KEY: str

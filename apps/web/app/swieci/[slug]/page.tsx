@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
@@ -29,6 +30,7 @@ import type { PublicPersonSource } from "@/lib/person-sources";
 import type { PersonCommemoration } from "@/lib/calendar";
 import { patronageConceptSlug } from "@/lib/patronages";
 import { absoluteSiteUrl } from "@/lib/site-url";
+import { getPublicationReviewBadge } from "@/lib/person-review-summary";
 import { MarkdownContent, stripMarkdown } from "@/components/markdown-content";
 
 interface PageProps {
@@ -59,17 +61,6 @@ function formatRecognitionDate(
     }).format(new Date(`${value}T00:00:00Z`));
   }
   return value || (year ? String(year) : null);
-}
-
-function formatPublicationDate(value: unknown, locale = DEFAULT_WEB_UI_LOCALE): string | null {
-  if (typeof value !== "string") return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Europe/Warsaw",
-  }).format(date);
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -113,6 +104,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function PersonDetailPage({ params, searchParams }: PageProps) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const [{ slug }, dictionary, query] = await Promise.all([
     params,
     getWebDictionary(DEFAULT_WEB_UI_LOCALE),
@@ -236,7 +228,11 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
   const publicVersionLabel = isRevisionVersion
     ? `${copy.revisionVersionLabel} ${publicVersionNumber}`
     : `${copy.legacyVersionLabel} ${publicVersionNumber}`;
-  const publishedAt = formatPublicationDate(reviewSummary.last_reviewed_at);
+  const reviewBadge = getPublicationReviewBadge(
+    reviewSummary.last_reviewed_at,
+    copy.publishedAtLabel,
+    DEFAULT_WEB_UI_LOCALE,
+  );
   const sourcePage = Number(person.sources_page ?? sourcesPage);
   const sourcePages = Number(person.sources_pages ?? 1);
   const tocItems: PersonTableOfContentsItem[] = [
@@ -256,6 +252,7 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
     <article className="pb-16 space-y-12">
       {/* Inject JSON-LD */}
       <script
+        nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
@@ -344,10 +341,10 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-burgundy-200">
                 <span>{copy.sourceCountLabel}: {qualitySourceCount}</span>
-                {publishedAt && (
+                {reviewBadge && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-300/30 bg-gold-500/10 px-2.5 py-1 text-gold-100">
                     <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
-                    {copy.publishedAtLabel}: {publishedAt}
+                    {reviewBadge.label}: {reviewBadge.date}
                   </span>
                 )}
               </div>

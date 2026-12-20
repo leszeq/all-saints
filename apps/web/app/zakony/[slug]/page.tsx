@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cache } from "react";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
@@ -84,6 +85,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 }
 
 export default async function OrderDetailPage({ params, searchParams }: PageProps) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const [{ slug }, dictionary, query] = await Promise.all([
     params,
     getWebDictionary(DEFAULT_WEB_UI_LOCALE),
@@ -144,7 +146,7 @@ export default async function OrderDetailPage({ params, searchParams }: PageProp
 
   return (
     <main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+      <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <section className="border-b border-[#ded8cd] bg-burgundy-900 text-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <Link href="/zakony" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-gold-300 hover:text-gold-200">

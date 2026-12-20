@@ -27,6 +27,7 @@ from src.application.services.person_query_service import (
     PATRONAGE_GROUP_TYPES,
     PersonQueryService,
 )
+from src.application.services.publication_outbox import enqueue_public_profile_changed
 from src.application.services.person_relation_synchronizer import (
     PersonRelationSynchronizer,
 )
@@ -347,6 +348,22 @@ class PersonService(PersonQueryService):
             extra_metadata=audit_metadata,
         )
 
+        if (
+            previous_status != current_status
+            or slug_changed
+            or (previous_status == PublicationStatus.PUBLISHED.value and allow_published_update)
+        ) and (
+            previous_status == PublicationStatus.PUBLISHED.value
+            or current_status == PublicationStatus.PUBLISHED.value
+        ):
+            if current_status != PublicationStatus.PUBLISHED.value:
+                outbox_action = "unpublished"
+            elif previous_status == PublicationStatus.PUBLISHED.value:
+                outbox_action = "updated"
+            else:
+                outbox_action = "published"
+            enqueue_public_profile_changed(self.db, person, action=outbox_action)
+
         await self.db.flush()
         await self.db.refresh(person)
         await self.db.refresh(
@@ -385,6 +402,7 @@ class PersonService(PersonQueryService):
             error_message="Usunięcie opublikowanego profilu wymaga uprawnienia persons:publish",
         )
         previous_snapshot = await serialize_person_snapshot(self.db, person)
+        was_public = person.status == PublicationStatus.PUBLISHED.value
         person.deleted_at = datetime.now(UTC)
         person.version += 1
         person.updated_at = datetime.now(UTC)
@@ -408,6 +426,8 @@ class PersonService(PersonQueryService):
             old_value=previous_snapshot,
             new_value=current_snapshot,
         )
+        if was_public:
+            enqueue_public_profile_changed(self.db, person, action="deleted")
         await self.db.flush()
 
     async def restore_person(
@@ -465,6 +485,8 @@ class PersonService(PersonQueryService):
                 old_value=previous_snapshot,
                 new_value=current_snapshot,
             )
+            if person.status == PublicationStatus.PUBLISHED.value:
+                enqueue_public_profile_changed(self.db, person, action="restored")
             await self.db.flush()
             await self.db.refresh(person)
             await self.db.refresh(

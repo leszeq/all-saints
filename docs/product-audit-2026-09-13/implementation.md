@@ -217,7 +217,7 @@ Backend: snapshot draftu nie zmienia aktywnego `Person`, konflikt wersji i dupli
 
 **Infrastructure**
 
-Po publikacji endpoint rewizji czyści przestrzeń Redis `saints:calendar:*`, ponieważ zmiana opublikowanej osoby może wpłynąć na dowolną odpowiedź dnia lub miesiąca. Invalidacja używa `SCAN` w partiach i jest fail-open; baza pozostaje źródłem prawdy, a TTL ogranicza ewentualny okres nieaktualności przy awarii Redis. Outbox 036 pozostaje odłożony do momentu pojawienia się asynchronicznych projekcji.
+Po publikacji endpoint rewizji nadal czyści przestrzeń Redis `saints:calendar:*`, ponieważ zmiana opublikowanej osoby może wpłynąć na dowolną odpowiedź dnia lub miesiąca. Invalidacja używa `SCAN` w partiach i jest fail-open. Równolegle publikacja, zmiana publicznego sluga, soft-delete i restore zapisują `public_profile.changed` do `outbox_events` w tej samej transakcji co Person i audyt. Celery beat uruchamia poller co 5 sekund; worker z blokadą `SKIP LOCKED`, lease, retry/backoff i idempotentną invalidacją przekazuje zdarzenie do chronionego endpointu Next revalidującego tag i `/sitemap.xml`. Zadania Celery używające asynchronicznego SQLAlchemy współdzielą jedną pętlę na proces workera, aby pula połączeń nie przechodziła między zamykanymi pętlami. W dev Compose Next jest osiągany przez `host.docker.internal:3001`; podczas E2E serwer web musi nasłuchiwać na `0.0.0.0`. Eventy są at-least-once; baza pozostaje źródłem prawdy.
 
 **Dependencies**
 
@@ -310,7 +310,7 @@ Techniczna: **5/10 (średnia)**; dane: **3/10**; utrzymanie: **3/10**. Są to ko
 
 **Backend — endpointy, serwisy, schemas, permissions**
 
-GET /public-index/persons?cursor z lekkim PublicIndexItem(id,slug,updated_at); tylko published. Obsługa aliasu sluga/redirect target; nie używać pełnych biografii do sitemap. Test integracyjny obejmuje jednocześnie opublikowane rekordy, draft bez soft-delete oraz rekord usunięty.
+GET /public-index/persons?cursor z lekkim PublicIndexItem(id,slug,updated_at,indexable); tylko published. `indexable` jest prawdziwe, gdy istnieje niepuste streszczenie lub biografia w treści podstawowej albo aktywnym tłumaczeniu. Sitemap osobno wymaga opisu, misji lub historii dla strony zakonu. Obsługa aliasu sluga/redirect target; nie używać pełnych biografii do sitemap. Test integracyjny obejmuje profile puste, zawierające białe znaki i merytoryczny tekst.
 
 **Database — tabele, relacje, indeksy, migracje**
 
@@ -318,11 +318,11 @@ V1 bez nowych tabel dla samego indeksu publicznego; v2 PersonSlugRedirect(old_sl
 
 **Frontend — strony, komponenty, stan, integracja API**
 
-web metadataBase z env; canonical i OG; sitemap.ts / robots.ts; BreadcrumbList; 301 UUID/old_slug; noindex wyników wyszukiwania, filtrów i paginacji; kontrola stron tematycznych; state URL. API przekierowuje wejścia przez UUID i historyczny slug statusem 301 do kanonicznego sluga, a frontend po pobraniu profilu domyka kanoniczny adres przez permanentRedirect. Strony bazowe katalogów i trwałe profile pojęć pozostają indeksowalne, natomiast warianty filtrów, wyszukiwania i paginacji otrzymują `noindex, follow`. Stan katalogu świętych jest serializowany w jednym helperze URL, który zachowuje wielokrotne fasety, identyfikatory relacji i numer strony przy linkowaniu oraz nawigacji wstecz. W tej iteracji zamknięto metadataBase, canonical/OG, sitemap/robots, BreadcrumbList, redirecty UUID/old_slug, politykę stron tematycznych, dynamiczne noindex dla stanów katalogu oraz state URL.
+web metadataBase z env; canonical i OG; sitemap.ts / robots.ts; BreadcrumbList; 301 UUID/old_slug; noindex wyników wyszukiwania, filtrów i paginacji; kontrola stron tematycznych; state URL. API przekierowuje wejścia przez UUID i historyczny slug statusem 301 do kanonicznego sluga, a frontend po pobraniu profilu domyka kanoniczny adres przez permanentRedirect. Strony bazowe katalogów i trwałe profile pojęć pozostają indeksowalne, natomiast warianty filtrów, wyszukiwania i paginacji otrzymują `noindex, follow`. Stan katalogu świętych jest serializowany w jednym helperze URL, który zachowuje wielokrotne fasety, identyfikatory relacji i numer strony przy linkowaniu oraz nawigacji wstecz. Sitemap cache’uje dane z godzinowym TTL i przyjmuje natychmiastową invalidację z outbox; w development TTL wynosi 5 sekund. Web i admin wysyłają CSP Report-Only z losowym nonce per request; JSON-LD przenosi nonce. Enforcement CSP pozostaje bramką FEATURE-038. W tej iteracji zamknięto metadataBase, canonical/OG, sitemap/robots, BreadcrumbList, redirecty UUID/old_slug, politykę stron tematycznych, dynamiczne noindex dla stanów katalogu oraz state URL.
 
 **Tests — backend, frontend, E2E**
 
-Backend: brak draftów w indeksie (test obejmuje także rekord usunięty); Frontend: absolutne canonical/OG z `absoluteSiteUrl` oraz test reguły robots dla bazowego katalogu, wyszukiwania, filtrów i paginacji; E2E fixture sprawdza robots, sitemap, canonical profilu oraz wejście przez UUID, a osobny scenariusz cyklu życia potwierdza pojawienie się profilu po publikacji i usunięcie go po soft-delete. `apps/web/app/sitemap.ts` działa jako dynamiczna metadata route (`dynamic = "force-dynamic"`, `revalidate = 0`), więc zmiany publicznego indeksu są widoczne bez oczekiwania na wygasanie snapshotu.
+Backend: brak draftów w indeksie (test obejmuje także rekord usunięty); test reguły wartościowej strony sprawdza puste, białe i tekstowe profile; Frontend: absolutne canonical/OG z `absoluteSiteUrl`, test robots i test polityki wartościowej sitemapy; E2E fixture sprawdza robots, sitemap, canonical profilu, wejście przez UUID, cykl publish/delete i nagłówki CSP web/admin. Sitemap endpoint pozostaje dynamiczny, ale kosztowne dane indeksu są cache’owane i invalidowane przez tag `public-sitemap`.
 
 **Infrastructure**
 
@@ -2022,19 +2022,19 @@ Techniczna: **7/10 (wysoka)**; dane: **3/10**; utrzymanie: **7/10**. Są to kosz
 
 **Acceptance Criteria**
 
-- [ ] At-least-once jawne.
-- [ ] consumer idempotentny.
+- [x] At-least-once jawne dla projekcji sitemap.
+- [x] Consumer invalidacji tagu/path jest idempotentny.
 - [ ] partner weryfikuje podpis.
 - [ ] replay nie publikuje starej rewizji.
 - [ ] sekret nie trafia do logów.
 
 **Backend — endpointy, serwisy, schemas, permissions**
 
-PublicationService zapisuje OutboxEvent w tej samej transakcji; dispatcher z idempotency; POST /webhook-subscriptions, delivery log/retry chronione API scopes; event envelope id,type,schema_version,entity_id,revision_id.
+Publikacja, zmiana sluga i usunięcie osoby zapisują OutboxEvent w tej samej transakcji; obecny consumer ponawia idempotentną invalidację sitemap. Envelope zawiera id, event_type, schema_version, entity_id, revision_id i payload. Partner webhooks, delivery log/retry i chronione API scopes pozostają odroczone.
 
 **Database — tabele, relacje, indeksy, migracje**
 
-OutboxEvent, ProjectionCheckpoint, WebhookSubscription(secret ref,target,status), WebhookDelivery(event_id,attempt,result); unique consumer/event i indeks pending/next_attempt; retencja po potwierdzeniu.
+`outbox_events` przechowuje typ/wariant schematu, identyfikator osoby i rewizji, payload, available_at, attempts, locked_at, processed_at i ostatni błąd; indeksy pending/lease wspierają polling `SKIP LOCKED`. Checkpointy projekcji, subskrypcje i dostawy webhooków oraz retencja pozostają otwarte.
 
 **Frontend — strony, komponenty, stan, integracja API**
 
@@ -2042,11 +2042,11 @@ Admin status projekcji i delivery, manual retry z powodem; developer subscriptio
 
 **Tests — backend, frontend, E2E**
 
-Backend: crash commit/send boundary, duplicate/reordered delivery, HMAC signature, SSRF URL; Frontend: retry disabled/running; E2E: publish→projection→webhook i awaria→retry bez podwójnego skutku.
+Backend: crash commit/send boundary, duplicate/reordered delivery, HMAC signature, SSRF URL; Frontend: retry disabled/running; E2E: publish→projection→webhook i awaria→retry bez podwójnego skutku. Bieżący przyrost testuje zapis zdarzenia w transakcji publikacji; pełne testy crash/retry i webhooków pozostają otwarte.
 
 **Infrastructure**
 
-Worker, durable broker lub DB polling; DLQ/retencja i bezpieczny egress do webhooków.
+Worker i scheduler Celery działają w produkcyjnym Compose; PostgreSQL jest trwałą kolejką eventów, Redis tylko transportem zadań schedulera. Webhook egress i DLQ/retencja pozostają poza tym przyrostem.
 
 **Dependencies**
 
@@ -2147,7 +2147,7 @@ MFA recovery hashes i szyfrowany secret jeśli feature aktywna; session family/r
 
 **Frontend — strony, komponenty, stan, integracja API**
 
-Admin MFA setup/recovery i sessions UI dopiero po backend policy; CSP w Next/Nginx report-only→enforce; komunikaty 429 z Retry-After; bez tokenów w localStorage.
+Admin MFA setup/recovery i sessions UI dopiero po backend policy; CSP Report-Only jest wdrożone w Next web/admin przez proxy per-request nonce, `script-src-attr 'none'` i ograniczenie originu API. Enforcement i nagłówki Nginx pozostają otwarte do przeglądu raportów; komunikaty 429 z Retry-After; bez tokenów w localStorage.
 
 **Tests — backend, frontend, E2E**
 

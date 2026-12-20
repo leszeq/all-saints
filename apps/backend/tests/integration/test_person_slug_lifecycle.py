@@ -132,8 +132,12 @@ async def test_public_person_index_is_published_only_and_cursor_paginated(
     db_session: AsyncSession,
 ) -> None:
     service = PersonService(db_session)
-    first = await service.create_person(PersonCreateSchema(canonical_name="Św. Indeks Pierwszy"))
-    second = await service.create_person(PersonCreateSchema(canonical_name="Św. Indeks Drugi"))
+    first = await service.create_person(
+        PersonCreateSchema(canonical_name="Św. Indeks Pierwszy", summary_pl="Opis pierwszego profilu")
+    )
+    second = await service.create_person(
+        PersonCreateSchema(canonical_name="Św. Indeks Drugi", biography_pl="Biografia drugiego profilu")
+    )
     draft = await service.create_person(PersonCreateSchema(canonical_name="Szkic Poza Indeksem"))
     deleted_draft = await service.create_person(
         PersonCreateSchema(canonical_name="Usunięty Szkic Poza Indeksem")

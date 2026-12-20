@@ -71,6 +71,7 @@ from src.domain.liturgy.models import (  # noqa: F401
     LiturgicalCalendar,
     LiturgicalObservance,
 )
+from src.domain.outbox.models import OutboxEvent  # noqa: F401
 from src.domain.sources.models import (  # noqa: F401
     Bibliography,
     Document,

@@ -8,8 +8,10 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.application.commands.persons import PersonCreateSchema
+from src.application.services.audit_service import AuditContext, add_audit_log
 from src.application.services.person_service import PersonService
 from src.domain.hagiography.models import PublicationRevision, PublicationRevisionStatus
+from src.domain.identity.models import AuditAction
 from src.domain.sources.models import Bibliography, HistoricalSource, PersonSource
 
 
@@ -92,6 +94,11 @@ async def test_public_citations_include_verifiable_facts_without_editorial_data(
         "has_biography": False,
         "has_recognition": False,
         "has_relational_context": False,
+    }
+    assert response.json()["review_summary"] == {
+        "source_count": 2,
+        "content_version": {"kind": "legacy", "number": person.version},
+        "last_reviewed_at": None,
     }
     for private in (
         "WEWNĘTRZ",
@@ -203,6 +210,34 @@ async def test_published_profile_without_sources_returns_empty_list(
     response = await async_client.get(f"/api/v1/persons/{person.slug}")
     assert response.status_code == 200
     assert response.json()["sources"] == []
+
+
+@pytest.mark.asyncio
+async def test_public_review_summary_uses_the_matching_publication_audit(
+    db_session: AsyncSession,
+    async_client: AsyncClient,
+) -> None:
+    person = await PersonService(db_session).create_person(
+        PersonCreateSchema(canonical_name="Profil z recenzją", summary_pl="Opis")
+    )
+    person.status = "published"
+    add_audit_log(
+        db_session,
+        context=AuditContext.for_user(None),
+        action=AuditAction.PUBLISH,
+        resource_type="persons",
+        resource_id=person.id,
+        new_value={"status": "published"},
+    )
+    await db_session.commit()
+
+    response = await async_client.get(f"/api/v1/persons/{person.slug}")
+
+    assert response.status_code == 200
+    review_summary = response.json()["review_summary"]
+    assert review_summary["source_count"] == 0
+    assert review_summary["content_version"] == {"kind": "legacy", "number": person.version}
+    assert review_summary["last_reviewed_at"] is not None
 
 
 @pytest.mark.asyncio
