@@ -392,14 +392,14 @@ Brak kompletnego canonical/sitemap/robots; profil może działać pod slug i UUI
 **Infrastructure**
 
 - [ ] Cache sitemap, ewentualne shardowanie.
-- [ ] domena produkcyjna z konfiguracji.
+- [x] domena produkcyjna z konfiguracji: `NEXT_PUBLIC_SITE_URL` zasila metadataBase, canonical, robots i sitemap; jest udokumentowana w `.env.example` i przekazywana jako argument produkcyjnego builda z `PUBLIC_WEB_ORIGIN`.
 
 **Definition of Done**
 
-- [ ] Jedno kanoniczne URL na profil.
+- [x] Jedno kanoniczne URL na profil: publiczna strona emituje self-canonical po slugu, a UUID przekierowuje do tego adresu; potwierdzają to test E2E crawlera i test API.
 - [ ] sitemap tylko publiczne wartościowe strony.
-- [ ] zmiana sluga zachowuje wejścia.
-- [ ] polityka faset opisana i testowana.
+- [x] zmiana sluga zachowuje wejścia: zapisuje się trwały redirect starego sluga, potwierdzony testem integracyjnym.
+- [x] polityka faset opisana i testowana: strony bazowe katalogów są indeksowalne, a parametry wyszukiwania, filtrów i paginacji mają `noindex, follow`; reguła ma testy jednostkowe.
 
 **Dependencies**
 

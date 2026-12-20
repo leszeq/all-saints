@@ -8,7 +8,9 @@ FROM node:22-alpine AS builder
 
 WORKDIR /workspace/apps/web
 ARG NEXT_PUBLIC_API_URL=http://localhost
+ARG NEXT_PUBLIC_SITE_URL=https://encyklopediaswietych.pl
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_TELEMETRY_DISABLED=1 \
     NPM_CONFIG_UPDATE_NOTIFIER=false
 COPY --from=dependencies /workspace/apps/web/node_modules ./node_modules

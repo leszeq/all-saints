@@ -126,6 +126,7 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${PUBLIC_WEB_ORIGIN:?Set PUBLIC_WEB_ORIGIN}
+        NEXT_PUBLIC_SITE_URL: ${PUBLIC_WEB_ORIGIN:?Set PUBLIC_WEB_ORIGIN}
     restart: unless-stopped
     environment:
       INTERNAL_API_URL: http://backend:8000
