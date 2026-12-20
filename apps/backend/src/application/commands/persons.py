@@ -94,8 +94,17 @@ class PersonPatronageInputSchema(BaseModel):
 class PersonBeatificationInputSchema(BaseModel):
     """Editable beatification facts; partial dates may use the year only."""
 
-    beatification_date: str | None = Field(None, max_length=50)
-    beatification_year: int | None = Field(None, ge=1, le=2100)
+    beatification_date: str | None = Field(
+        None,
+        max_length=50,
+        validation_alias=AliasChoices("beatification_date", "date"),
+    )
+    beatification_year: int | None = Field(
+        None,
+        ge=1,
+        le=2100,
+        validation_alias=AliasChoices("beatification_year", "year"),
+    )
 
     @field_validator("beatification_date", mode="before")
     @classmethod
