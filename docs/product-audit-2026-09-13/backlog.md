@@ -284,6 +284,7 @@ PATCH treści osoby published może zmienić live bez ponownej recenzji; tłumac
 - [x] `PATCH /revisions/{id}` obsługuje również aliasy, patronaty, avatar oraz dane beatyfikacji i kanonizacji; zmiany relacji pozostają w draftcie i są synchronizowane dopiero przy publikacji.
 - [x] public detail i katalog nakładają scalarne pola z `published_revision_id` z fallbackiem legacy, a publiczne cytowania źródeł, członkostwa zakonów, aliasy, patronaty, uznanie, avatar/media i nazwy używane w wyszukiwaniu czytają odpowiednie sekcje snapshotu; wyszukiwanie aliasów i patronatów, filtry scalarne, grupy patronatu i zakonu oraz facet counts respektują tę samą granicę.
 - [x] `GET /persons/{id}/revisions/active` zwraca najnowszy draft lub rewizję w recenzji; rozpoczęcie kolejnego draftu jest blokowane, gdy rewizja jest już aktywna.
+- [x] `GET /persons/{id}/revisions/history` udostępnia opublikowane źródła rollbacku; `POST /revisions/{id}/rollback` tworzy nowy, audytowany draft na podstawie wskazanej rewizji, z bieżącym `base_version` i bez zmiany publicznego profilu.
 
 **Database**
 
@@ -326,7 +327,7 @@ PATCH treści osoby published może zmienić live bez ponownej recenzji; tłumac
 - [x] Publiczny profil wskazuje jednoznaczną wersję snapshotu rewizji albo bazowej wersji legacy; cytowanie prowadzi do widocznego identyfikatora, a dotychczasowe kotwice `#wersja-N` zachowują działanie.
 - [ ] draft nie przecieka w źródłach, mediach ani search.
 - [ ] publikacja atomowa.
-- [ ] rollback tworzy nową wersję.
+- [x] rollback tworzy nową rewizję draft z nowym numerem i bieżącą wersją bazową; publiczny profil zmienia się dopiero po zwykłej recenzji i publikacji.
 - [ ] legacy response zachowany w okresie migracji.
 
 **Dependencies**

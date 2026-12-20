@@ -1614,6 +1614,16 @@ export interface AdminDictionary {
       reviewPreviewBiography: string;
       reviewNoChangeSummary: string;
       publishRevisionAction: string;
+      historyTitle: string;
+      historyDescription: string;
+      historyLoading: string;
+      historyLoadFailed: string;
+      historyEmpty: string;
+      historyRevisionPrefix: string;
+      historyCurrentVersion: string;
+      rollbackAction: string;
+      rollbackPending: string;
+      rollbackBlockedActiveDraft: string;
       sourceExceptionTitle: string;
       sourceExceptionDescription: string;
       exceptionReasonLabel: string;

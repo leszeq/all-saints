@@ -32,6 +32,7 @@ PersonCreateSchema = person_commands.PersonCreateSchema
 PersonPatronageInputSchema = person_commands.PersonPatronageInputSchema
 PersonUpdateSchema = person_commands.PersonUpdateSchema
 CreatePersonRevisionCommand = person_commands.CreatePersonRevisionCommand
+RollbackPersonRevisionCommand = person_commands.RollbackPersonRevisionCommand
 UpdatePersonRevisionCommand = person_commands.UpdatePersonRevisionCommand
 PersonRevisionWorkflowCommand = person_commands.PersonRevisionWorkflowCommand
 PersonRevisionReviewDecisionCommand = person_commands.PersonRevisionReviewDecisionCommand
@@ -352,5 +353,17 @@ class PersonRevisionSchema(BaseModel):
     version: int
     created_at: datetime
     updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PersonRevisionHistoryItemSchema(BaseModel):
+    """Minimal revision metadata for selecting a rollback source."""
+
+    id: uuid.UUID
+    revision_number: int
+    change_summary: str | None = None
+    created_at: datetime
+    is_current: bool = False
 
     model_config = ConfigDict(from_attributes=True)

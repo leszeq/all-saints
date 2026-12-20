@@ -367,6 +367,8 @@ export const personsApi = {
     api.post("/persons/import", data, { params }),
   activeRevision: (personId: string) =>
     api.get<PublicationRevision | null>(`/persons/${personId}/revisions/active`),
+  revisionHistory: (personId: string) =>
+    api.get<PersonRevisionHistoryItem[]>(`/persons/${personId}/revisions/history`),
   createRevision: (
     personId: string,
     data: { expected_version: number; change_summary?: string | null },
@@ -390,6 +392,14 @@ export interface PublicationRevision {
   updated_at: string;
 }
 
+export interface PersonRevisionHistoryItem {
+  id: string;
+  revision_number: number;
+  change_summary: string | null;
+  created_at: string;
+  is_current: boolean;
+}
+
 export interface PublicationException {
   id: string;
   revision_id: string;
@@ -401,6 +411,10 @@ export interface PublicationException {
 }
 
 export const publicationRevisionsApi = {
+  rollback: (
+    revisionId: string,
+    data: { expected_version: number },
+  ) => api.post<PublicationRevision>(`/revisions/${revisionId}/rollback`, data),
   update: (
     revisionId: string,
     data: {

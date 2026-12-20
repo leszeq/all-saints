@@ -364,6 +364,17 @@ class CreatePersonRevisionCommand(BaseModel):
     )
 
 
+class RollbackPersonRevisionCommand(BaseModel):
+    """Start a rollback draft from one published snapshot and live version."""
+
+    expected_version: int = Field(
+        ge=1,
+        description="Current live Person.version used as the new draft base",
+    )
+
+    model_config = ConfigDict(extra="forbid")
+
+
 class UpdatePersonRevisionCommand(BaseModel):
     """Patch editable profile fields in one isolated person revision."""
 

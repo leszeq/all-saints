@@ -3,8 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import { PersonForm } from "@/components/persons/person-form";
+import { PersonRevisionHistoryPanel } from "@/components/persons/person-revision-history-panel";
 import { PersonRevisionReviewPanel } from "@/components/persons/person-revision-review-panel";
-import { personsApi, type PublicationRevision } from "@/lib/api";
+import { personsApi, type PersonRevisionHistoryItem, type PublicationRevision } from "@/lib/api";
 import type { AdminApiErrorsDictionary, AdminDomainDictionary, AdminPersonEditorDictionary } from "@/lib/i18n/types";
 import { useAuthStore } from "@/lib/store/auth";
 
@@ -35,7 +36,17 @@ export function EditPersonClient({ copy, apiErrors, domainCopy, locale }: EditPe
     queryFn: () => personsApi.activeRevision(id),
     enabled: canOpenProfile && person?.status === "published",
   });
+  const {
+    data: historyData,
+    isLoading: isHistoryLoading,
+    isError: isHistoryError,
+  } = useQuery({
+    queryKey: ["person-revision-history", id],
+    queryFn: () => personsApi.revisionHistory(id),
+    enabled: canEdit && person?.status === "published",
+  });
   const activeRevision = (revisionData?.data ?? null) as PublicationRevision | null;
+  const revisionHistory = (historyData?.data ?? []) as PersonRevisionHistoryItem[];
   const recognitionYearOrNull = (value: unknown) => {
     const year = Number(value);
     return Number.isInteger(year) && year > 0 ? year : null;
@@ -96,6 +107,18 @@ export function EditPersonClient({ copy, apiErrors, domainCopy, locale }: EditPe
             apiErrors={apiErrors}
           />
         )}
+        {person.status === "published" && canEdit && (
+          <PersonRevisionHistoryPanel
+            personId={id}
+            personVersion={person.version}
+            revisions={revisionHistory}
+            hasActiveRevision={activeRevision !== null}
+            isLoading={isHistoryLoading}
+            isError={isHistoryError}
+            copy={copy.workflow}
+            apiErrors={apiErrors}
+          />
+        )}
       </div>
     );
   }
@@ -126,8 +149,22 @@ export function EditPersonClient({ copy, apiErrors, domainCopy, locale }: EditPe
         </p>
       </div>
 
+      {person.status === "published" && (
+        <PersonRevisionHistoryPanel
+          personId={id}
+          personVersion={person.version}
+          revisions={revisionHistory}
+          hasActiveRevision={activeRevision !== null}
+          isLoading={isHistoryLoading}
+          isError={isHistoryError}
+          copy={copy.workflow}
+          apiErrors={apiErrors}
+        />
+      )}
+
       <div className="rounded-xl border border-border bg-card p-6">
         <PersonForm
+          key={`person-${id}-revision-${activeRevision?.id ?? "none"}`}
           copy={copy}
           domainCopy={domainCopy}
           locale={locale}

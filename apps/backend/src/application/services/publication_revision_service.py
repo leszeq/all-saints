@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any, cast
@@ -188,6 +189,130 @@ class PublicationRevisionService:
                 PublicationRevision.revision_number.desc(),
             )
         )
+
+    async def list_published_revisions(
+        self,
+        person_id: uuid.UUID,
+        *,
+        limit: int = 100,
+    ) -> tuple[list[PublicationRevision], uuid.UUID | None]:
+        """Return recent published snapshots available as rollback sources."""
+        person = await self.db.scalar(
+            select(Person).where(Person.id == person_id, Person.deleted_at.is_(None))
+        )
+        if person is None:
+            raise PublicationRevisionNotFoundError("Osoba nie istnieje")
+        revisions = list(
+            (
+                await self.db.scalars(
+                    select(PublicationRevision)
+                    .where(
+                        PublicationRevision.person_id == person_id,
+                        PublicationRevision.status == PublicationRevisionStatus.PUBLISHED.value,
+                        PublicationRevision.deleted_at.is_(None),
+                    )
+                    .order_by(PublicationRevision.revision_number.desc())
+                    .limit(limit)
+                )
+            ).all()
+        )
+        return revisions, person.published_revision_id
+
+    async def create_rollback_draft(
+        self,
+        source_revision_id: uuid.UUID,
+        *,
+        expected_version: int,
+        author_id: uuid.UUID | None,
+        audit_context: AuditContext | None = None,
+    ) -> PublicationRevision:
+        """Create a new draft from an older publication without changing live content."""
+        source = await self.db.scalar(
+            select(PublicationRevision).where(
+                PublicationRevision.id == source_revision_id,
+                PublicationRevision.deleted_at.is_(None),
+            )
+        )
+        if source is None:
+            raise PublicationRevisionNotFoundError("Rewizja źródłowa nie istnieje")
+
+        person = await lock_person_for_snapshot(self.db, source.person_id)
+        if person is None:
+            raise PublicationRevisionNotFoundError("Osoba dla rewizji nie istnieje")
+        if person.version != expected_version:
+            raise PersonVersionConflictError(expected_version, person.version)
+        status_value = person.status.value if hasattr(person.status, "value") else str(person.status)
+        if status_value != PublicationStatus.PUBLISHED.value:
+            raise PublicationRevisionStateError(
+                "Rollback można przygotować wyłącznie dla opublikowanego profilu"
+            )
+        if source.status != PublicationRevisionStatus.PUBLISHED.value:
+            raise PublicationRevisionStateError(
+                "Źródłem rollbacku może być wyłącznie wcześniej opublikowana rewizja"
+            )
+        if person.published_revision_id == source.id:
+            raise PublicationRevisionStateError(
+                "Ta rewizja jest już wskazaną wersją publiczną"
+            )
+
+        active_revision = await self.db.scalar(
+            select(PublicationRevision.id).where(
+                PublicationRevision.person_id == person.id,
+                PublicationRevision.status.in_(
+                    [
+                        PublicationRevisionStatus.DRAFT.value,
+                        PublicationRevisionStatus.REVIEW.value,
+                    ]
+                ),
+                PublicationRevision.deleted_at.is_(None),
+            )
+        )
+        if active_revision is not None:
+            raise PublicationRevisionConflictError(
+                "Profil ma już aktywną rewizję w toku"
+            )
+
+        last_number = await self.db.scalar(
+            select(func.max(PublicationRevision.revision_number)).where(
+                PublicationRevision.person_id == person.id,
+            )
+        )
+        revision = PublicationRevision(
+            person_id=person.id,
+            revision_number=int(last_number or 0) + 1,
+            status=PublicationRevisionStatus.DRAFT.value,
+            base_version=person.version,
+            base_revision_id=person.published_revision_id,
+            payload=deepcopy(source.payload),
+            author_id=author_id,
+            change_summary=f"Przywrócenie treści rewizji #{source.revision_number}",
+        )
+        self.db.add(revision)
+        await self.db.flush()
+        add_audit_log(
+            self.db,
+            context=audit_context or AuditContext.for_user(author_id),
+            action=AuditAction.CREATE,
+            resource_type="person_revisions",
+            resource_id=revision.id,
+            new_value={
+                "person_id": str(person.id),
+                "revision_number": revision.revision_number,
+                "base_version": revision.base_version,
+                "base_revision_id": (
+                    str(revision.base_revision_id) if revision.base_revision_id else None
+                ),
+                "status": revision.status,
+            },
+            extra_metadata={
+                "operation": "rollback_person_revision",
+                "source_revision_id": str(source.id),
+                "source_revision_number": source.revision_number,
+            },
+        )
+        await self.db.flush()
+        await self.db.refresh(revision)
+        return revision
 
     async def create_publication_exception(
         self,

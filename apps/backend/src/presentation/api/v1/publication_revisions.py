@@ -28,11 +28,56 @@ from src.presentation.api.v1.persons.schemas import (
     PersonRevisionReviewDecisionCommand,
     PersonRevisionSchema,
     PersonRevisionWorkflowCommand,
+    RollbackPersonRevisionCommand,
     UpdatePersonRevisionCommand,
 )
 from src.presentation.audit import audit_context_from_request
 
 router = APIRouter()
+
+
+@router.post(
+    "/{revision_id}/rollback",
+    response_model=PersonRevisionSchema,
+    status_code=status.HTTP_201_CREATED,
+    summary="Prepare a rollback as a new person revision",
+    description=(
+        "Create a new isolated draft from an earlier published snapshot. "
+        "The selected public profile remains unchanged until normal review and publication."
+    ),
+)
+async def rollback_person_revision(
+    revision_id: uuid.UUID,
+    data: RollbackPersonRevisionCommand,
+    request: Request,
+    db: AsyncSession = Depends(get_db_session),
+    current_user: User = Depends(require_permission("persons", "update")),
+) -> PersonRevisionSchema:
+    """Start a new draft from an older published revision."""
+    try:
+        revision = await PublicationRevisionService(db).create_rollback_draft(
+            revision_id,
+            expected_version=data.expected_version,
+            author_id=current_user.id,
+            audit_context=audit_context_from_request(request, current_user),
+        )
+    except PublicationRevisionNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except PublicationRevisionStateError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except PublicationRevisionConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except PersonVersionConflictError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "message": str(exc),
+                "code": "person_version_conflict",
+                "expected_version": exc.expected_version,
+                "current_version": exc.current_version,
+            },
+        ) from exc
+    return PersonRevisionSchema.model_validate(revision)
 
 
 class CreatePublicationExceptionSchema(BaseModel):
