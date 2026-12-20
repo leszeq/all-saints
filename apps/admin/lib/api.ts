@@ -565,6 +565,8 @@ export const sourcesApi = {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
+  previewAvatar: (storageKey: string) =>
+    api.get<Blob>(`/sources/images/private-files/${storageKey}`, { responseType: "blob" }),
   documents: (params?: Record<string, unknown>) =>
     api.get("/sources/documents", { params }),
 };

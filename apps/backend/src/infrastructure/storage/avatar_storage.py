@@ -147,7 +147,8 @@ class AvatarStorage:
                     raise
 
     @staticmethod
-    def _validate_storage_key(storage_key: str) -> None:
+    def validate_storage_key(storage_key: str) -> None:
+        """Reject object keys outside the generated avatar-key format."""
         if not STORAGE_KEY_PATTERN.fullmatch(storage_key):
             raise FileNotFoundError(storage_key)
 
@@ -170,14 +171,14 @@ class AvatarStorage:
             Key=storage_key,
             Body=avatar.content,
             ContentType="image/webp",
-            CacheControl="public, max-age=31536000, immutable",
+            CacheControl="private, no-store",
         )
         client.put_object(
             Bucket=self.bucket,
             Key=thumbnail_key,
             Body=avatar.thumbnail,
             ContentType="image/webp",
-            CacheControl="public, max-age=31536000, immutable",
+            CacheControl="private, no-store",
         )
 
     async def store(self, avatar: PreparedAvatar) -> StoredAvatar:
@@ -202,7 +203,7 @@ class AvatarStorage:
         )
 
     def _read_sync(self, storage_key: str) -> bytes:
-        self._validate_storage_key(storage_key)
+        self.validate_storage_key(storage_key)
         if self.settings.STORAGE_BACKEND == StorageBackend.LOCAL:
             source = self.local_root / storage_key
             try:

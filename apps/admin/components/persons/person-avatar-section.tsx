@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useWatch, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 import { FileImage, ImagePlus, Info, Upload, X } from "lucide-react";
 import type {
@@ -6,6 +7,7 @@ import type {
   AdminPersonEditorDictionary,
 } from "@/lib/i18n/types";
 import { cn } from "@/lib/utils";
+import { sourcesApi } from "@/lib/api";
 import { SaintAvatar } from "./saint-avatar";
 import type { PersonFormData } from "./person-form-model";
 import {
@@ -30,6 +32,20 @@ interface PersonAvatarSectionProps {
   clearAvatarFile: () => void;
 }
 
+function uploadedObjectKey(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value, "http://localhost");
+    const marker = "/images/files/";
+    const markerIndex = url.pathname.indexOf(marker);
+    return markerIndex >= 0
+      ? decodeURIComponent(url.pathname.slice(markerIndex + marker.length))
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export function PersonAvatarSection({
   copy,
   domainCopy,
@@ -45,7 +61,33 @@ export function PersonAvatarSection({
 }: PersonAvatarSectionProps) {
   const avatarUrl = useWatch({ control, name: "avatar_url" });
   const canonicalName = useWatch({ control, name: "canonical_name" }) || copy.newPersonFallback;
-  const avatarDisplayUrl = avatarPreview || avatarUrl || null;
+  const [privateAvatarPreview, setPrivateAvatarPreview] = useState<{
+    storageKey: string;
+    url: string;
+  } | null>(null);
+  const avatarStorageKey = uploadedObjectKey(avatarUrl);
+  useEffect(() => {
+    let cancelled = false;
+    let previewUrl: string | null = null;
+    if (!avatarStorageKey) return;
+
+    void sourcesApi.previewAvatar(avatarStorageKey).then(({ data }) => {
+      previewUrl = URL.createObjectURL(data);
+      if (cancelled) {
+        URL.revokeObjectURL(previewUrl);
+      } else {
+        setPrivateAvatarPreview({ storageKey: avatarStorageKey, url: previewUrl });
+      }
+    }).catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [avatarStorageKey]);
+  const privateAvatarPreviewUrl =
+    privateAvatarPreview?.storageKey === avatarStorageKey ? privateAvatarPreview.url : null;
+  const avatarDisplayUrl = avatarPreview || privateAvatarPreviewUrl || avatarUrl || null;
   const fileSizeFormatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
 
   return (

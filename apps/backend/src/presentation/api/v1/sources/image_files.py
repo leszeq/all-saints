@@ -5,8 +5,11 @@ from __future__ import annotations
 import asyncio
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.application.services.media_service import MediaService
 from src.domain.identity.models import User
+from src.infrastructure.db.session import get_db_session
 from src.infrastructure.storage.avatar_storage import (
     MAX_AVATAR_BYTES,
     AvatarStorage,
@@ -69,9 +72,18 @@ async def upload_avatar_image(
 )
 async def get_uploaded_image(
     object_key: str,
+    db: AsyncSession = Depends(get_db_session),
     storage: AvatarStorage = Depends(get_avatar_storage),
 ) -> Response:
-    """Proxy a generated image from object storage with immutable caching."""
+    """Proxy only uploaded avatars selected by a currently published profile."""
+    try:
+        storage.validate_storage_key(object_key)
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Obraz nie istnieje"
+        ) from exc
+    if not await MediaService(db).is_public_avatar_storage_key(object_key):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Obraz nie istnieje")
     try:
         content = await storage.read(object_key)
     except FileNotFoundError as exc:
@@ -81,5 +93,29 @@ async def get_uploaded_image(
     return Response(
         content=content,
         media_type="image/webp",
-        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+        headers={"Cache-Control": "public, max-age=0, must-revalidate"},
+    )
+
+
+@router.get(
+    "/images/private-files/{object_key:path}",
+    response_class=Response,
+    summary="Read an uploaded image in the editorial panel",
+)
+async def get_editorial_uploaded_image(
+    object_key: str,
+    _user: User = Depends(require_permission("images", "read")),
+    storage: AvatarStorage = Depends(get_avatar_storage),
+) -> Response:
+    """Return a private, uncached image preview to authorized editors."""
+    try:
+        content = await storage.read(object_key)
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Obraz nie istnieje"
+        ) from exc
+    return Response(
+        content=content,
+        media_type="image/webp",
+        headers={"Cache-Control": "private, no-store"},
     )

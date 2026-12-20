@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.application.commands.media import CreateDocumentCommand, CreateImageCommand
@@ -18,6 +18,7 @@ from src.application.services.person_snapshot import (
 from src.application.services.published_content_guard import (
     require_published_change_permission,
 )
+from src.domain.hagiography.models import Person, PublicationStatus
 from src.domain.identity.models import AuditAction
 from src.domain.sources.models import Document, Image, ImageLicense
 
@@ -48,6 +49,32 @@ class MediaService:
             statement = statement.where(Image.license == license.value)
         statement = statement.order_by(Image.is_primary.desc(), Image.sort_order.asc())
         return await execute_page(self.db, statement, page=page, per_page=per_page)
+
+    async def is_public_avatar_storage_key(self, storage_key: str) -> bool:
+        """Check whether an uploaded avatar is selected by a published profile."""
+        original_key = (
+            f"{storage_key.removesuffix('-thumbnail.webp')}.webp"
+            if storage_key.endswith("-thumbnail.webp")
+            else storage_key
+        )
+        requested_url_suffix = f"/images/files/{storage_key}"
+        image_id = await self.db.scalar(
+            select(Image.id)
+            .join(Person, Person.id == Image.person_id)
+            .where(
+                Person.status == PublicationStatus.PUBLISHED.value,
+                Person.deleted_at.is_(None),
+                Image.deleted_at.is_(None),
+                Image.is_primary.is_(True),
+                or_(
+                    Image.storage_key == original_key,
+                    Image.url.endswith(requested_url_suffix),
+                    Image.thumbnail_url.endswith(requested_url_suffix),
+                ),
+            )
+            .limit(1)
+        )
+        return image_id is not None
 
     async def create_image(
         self,
