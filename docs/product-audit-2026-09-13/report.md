@@ -736,3 +736,31 @@ W FEATURE-006 dane sitemapy są cache’owane przez godzinę w produkcji i 5 sek
 CSP dla FEATURE-038 zależnej od FEATURE-005 uruchomiono wyłącznie w trybie **Report-Only**: per-request nonce, `strict-dynamic`, blokada skryptów inline przez atrybut i ograniczony origin API. Wymuszanie CSP oraz nagłówki reverse proxy nie zostały wdrożone ani zweryfikowane i pozostają otwartą pracą FEATURE-038. Dlatego dodatkowe kryterium CSP FEATURE-005 pozostaje jedynym niezrealizowanym kryterium tego epiku.
 
 Weryfikacja tej iteracji: backendowy zestaw outbox/public index/source testów **19/19**; testy jednostkowe web **12/12**; E2E crawler/publikacja/usunięcie/nonce/JSON-LD **4/4**; TypeScript i lint aplikacji web oraz admina przeszły. Pełny backend suite i wdrożenie produkcyjne nie były częścią tego sprawdzenia.
+
+# 37. Formalny postęp audytu — 20 grudnia 2026, aktualizacja
+
+Postęp checklisty wzrósł do **208 z 324 kryteriów (64,2%)**. To nieważony wskaźnik `[x]` w 16 epikach backlogu.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 18 / 18 | 100,0% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 40 / 40 | 100,0% |
+| FEATURE-006 | 24 / 24 | 100,0% |
+| FEATURE-009 | 17 / 18 | 94,4% |
+| FEATURE-007 | 0 / 18 | 0,0% |
+| FEATURE-008 | 13 / 19 | 68,4% |
+| FEATURE-010 | 15 / 17 | 88,2% |
+| FEATURE-012 | 15 / 20 | 75,0% |
+| FEATURE-013 | 14 / 17 | 82,4% |
+| FEATURE-025 | 0 / 18 | 0,0% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **208 / 324** | **64,2%** |
+
+W FEATURE-009 profil przekazuje bezpieczny, lokalny adres filtrowanego katalogu do linku powrotnego. Walidacja odrzuca zewnętrzne URL-e i inne ścieżki; paginacja źródeł zachowuje adres powrotu. E2E na widoku mobilnym potwierdza przejście z wyników do źródeł w dwóch tapnięciach i powrót z zachowaniem wyszukiwania oraz typu osoby. Test TOC sprawdza, że każdy anchor wskazuje istniejącą sekcję z treścią. Zamknięto też kryterium braku nowej infrastruktury. Pozostaje późniejszy model bloków biografii zależny od FEATURE-016, dlatego FEATURE-009 ma **17/18**.
+
+Weryfikacja tej iteracji: testy web **14/14**, E2E crawler i mobilna eksploracja **5/5**, TypeScript i lint web/admin przeszły. CSP nadal działa wyłącznie w trybie Report-Only; FEATURE-005 pozostaje 13/14, a FEATURE-038 0/22.

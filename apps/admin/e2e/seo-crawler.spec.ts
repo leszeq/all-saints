@@ -107,6 +107,15 @@ test("crawler endpoints expose one canonical public profile URL", async ({ page,
   const uuidResponse = await page.goto(`${webUrl}/swieci/${person.id}`);
   expect(uuidResponse?.status()).toBe(200);
   await expect(page).toHaveURL(new URL(profilePath, webUrl).toString());
+
+  const contents = page.getByRole("navigation", { name: "Na tej stronie" });
+  await expect(contents).toBeVisible();
+  const brokenAnchors = await contents.locator('a[href^="#"]').evaluateAll((anchors) =>
+    anchors
+      .map((anchor) => (anchor as HTMLAnchorElement).getAttribute("href")?.slice(1) ?? "")
+      .filter((id) => !id || !document.getElementById(id)?.textContent?.trim()),
+  );
+  expect(brokenAnchors, "TOC should link only to rendered, nonempty profile sections").toEqual([]);
 });
 
 test("panel administratora wysyła CSP w trybie report-only", async ({ request }) => {
@@ -192,6 +201,106 @@ test("publikacja i usunięcie odświeżają sitemapę; profil bez źródeł nie 
     person = null;
 
     await expect.poll(() => sitemapHasProfile(request, deletedSlug)).toBe(false);
+  } finally {
+    if (person) {
+      const adminToken = await loginAs(request, accounts.admin);
+      const cleanupResponse = await request.delete(`${apiUrl}/persons/${person.id}`, {
+        headers: authorization(adminToken),
+      });
+      expect(cleanupResponse.status()).toBe(204);
+    }
+  }
+});
+
+test("mobile profile reaches sources in two taps and returns with directory filters", async ({ request, page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const editorToken = await loginAs(request, accounts.editor);
+  const reviewerToken = await loginAs(request, accounts.reviewer);
+  const uniqueSuffix = `${Date.now()}-${test.info().workerIndex}`;
+  const canonicalName = `Św. Mobilny profil ${uniqueSuffix}`;
+  let person: CreatedPerson | null = null;
+
+  try {
+    const createResponse = await request.post(`${apiUrl}/persons`, {
+      headers: authorization(editorToken),
+      data: {
+        canonical_name: canonicalName,
+        person_type: "saint",
+        status: "draft",
+        gender: "unknown",
+        summary_pl: "Profil mobilny do sprawdzenia drogi do źródeł.",
+        biography_pl: "Krótki tekst testowy z bibliografią.",
+      },
+    });
+    expect(createResponse.status()).toBe(201);
+    person = (await createResponse.json()) as CreatedPerson;
+
+    const reviewResponse = await request.post(
+      `${apiUrl}/editorial/queue/${person.id}/transition`,
+      {
+        headers: authorization(editorToken),
+        data: { target_status: "review", expected_version: 1 },
+      },
+    );
+    expect(reviewResponse.status()).toBe(200);
+
+    const sourceResponse = await request.post(`${apiUrl}/sources/person-links/${person.id}/web`, {
+      headers: authorization(editorToken),
+      data: {
+        title: `Źródło mobilnego profilu ${uniqueSuffix}`,
+        url: `https://example.test/mobile-profile/${uniqueSuffix}`,
+        is_primary: true,
+      },
+    });
+    expect(sourceResponse.status()).toBe(201);
+
+    const publishResponse = await request.post(
+      `${apiUrl}/editorial/queue/${person.id}/transition`,
+      {
+        headers: authorization(reviewerToken),
+        data: { target_status: "published", expected_version: 3 },
+      },
+    );
+    expect(publishResponse.status()).toBe(200);
+
+    const directoryUrl = new URL(`${webUrl}/swieci`);
+    directoryUrl.searchParams.set("search", canonicalName);
+    directoryUrl.searchParams.set("type", "saint");
+    await page.goto(directoryUrl.toString());
+    const encodedSlug = encodeURIComponent(person.slug);
+    const result = page.locator(`a[href^="/swieci/${encodedSlug}?return_to="]`);
+    await expect(result).toHaveCount(1);
+
+    // First tap opens the profile; the TOC link is the second tap to sources.
+    await result.click();
+    const contents = page.getByRole("navigation", { name: "Na tej stronie" });
+    for (const absentSection of [
+      "Uznanie Kościoła",
+      "Patronaty",
+      "Zakony i zgromadzenia",
+      "Modlitwa",
+      "Atrybuty ikonograficzne",
+    ]) {
+      await expect(contents.getByRole("link", { name: absentSection })).toHaveCount(0);
+    }
+    await contents.getByRole("link", { name: "Źródła i bibliografia" }).click();
+    await expect(page.locator("#bibliografia")).toBeInViewport();
+    await expect(page.locator("#bibliografia")).toContainText(`Źródło mobilnego profilu ${uniqueSuffix}`);
+
+    const backLink = page.getByRole("link", { name: "Wróć do katalogu" });
+    const backHref = new URL((await backLink.getAttribute("href")) ?? "/", webUrl);
+    expect(backHref.pathname).toBe("/swieci");
+    expect(backHref.searchParams.get("search")).toBe(canonicalName);
+    expect(backHref.searchParams.get("type")).toBe("saint");
+    await Promise.all([
+      page.waitForURL((url) => url.pathname === "/swieci"),
+      backLink.click(),
+    ]);
+    const returnedUrl = new URL(page.url());
+    expect(returnedUrl.pathname).toBe("/swieci");
+    expect(returnedUrl.searchParams.get("search")).toBe(canonicalName);
+    expect(returnedUrl.searchParams.get("type")).toBe("saint");
+    await expect(result).toBeVisible();
   } finally {
     if (person) {
       const adminToken = await loginAs(request, accounts.admin);

@@ -467,10 +467,10 @@ Techniczna: **4/10 (średnia)**; dane: **3/10**; utrzymanie: **3/10**. Są to ko
 
 **Acceptance Criteria**
 
-- [ ] Najważniejsze fakty widoczne wcześniej niż pełna lista aliasów.
-- [ ] TOC działa klawiaturą.
-- [ ] cytowany profil ma ID wersji.
-- [ ] brak udawanych pustych sekcji mapy/grafu.
+- [x] Najważniejsze fakty widoczne wcześniej niż pełna lista aliasów.
+- [x] TOC działa klawiaturą.
+- [x] cytowany profil ma ID wersji.
+- [x] brak udawanych pustych sekcji mapy/grafu.
 
 **Backend — endpointy, serwisy, schemas, permissions**
 
@@ -486,11 +486,15 @@ web/swieci/[slug]: TableOfContents, FactsPanel, SourcesSection, collapsible alia
 
 **Tests — backend, frontend, E2E**
 
-Backend: zgodność pól i widoczności; Frontend: warunkowe sekcje i brak pustych anchorów; E2E mobile: przejście do źródeł w ≤2 działaniach, back do wyników zachowuje filtry.
+Backend: zgodność pól i widoczności; Frontend/E2E: każdy anchor TOC wskazuje niepustą, wyrenderowaną sekcję; E2E mobile: przejście do źródeł w dwóch tapnięciach i powrót zachowujący wyszukiwanie oraz filtr typu. Link do profilu przenosi walidowany lokalny `return_to`; paginacja źródeł zachowuje powrót do katalogu.
 
 **Infrastructure**
 
-Brak nowej infrastruktury.
+Brak nowej infrastruktury; użyto istniejących tras Next i URL-owego stanu katalogu.
+
+**Aktualizacja — 20 grudnia 2026**
+
+Test mobilny potwierdza drogę z filtrowanych wyników do sekcji źródeł w dwóch tapnięciach oraz powrót do katalogu z zachowaniem wyszukiwania i typu. `return_to` jest ograniczony do lokalnej ścieżki `/swieci`; wartości zewnętrzne i inne trasy są odrzucane. Test E2E sprawdza też, że wszystkie odnośniki TOC wskazują istniejące sekcje z treścią. Pozostaje wyłącznie późniejszy model bloków biografii zależny od FEATURE-016.
 
 **Dependencies**
 

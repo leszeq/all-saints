@@ -20,6 +20,7 @@ import type { ReligiousOrder } from "@/lib/orders";
 import { stripMarkdown } from "@/components/markdown-content";
 import { directoryRobots, type DirectorySearchParams } from "@/lib/directory-metadata";
 import { buildSaintsDirectoryHref } from "@/lib/directory-state";
+import { buildPersonProfileHref } from "@/lib/person-profile-navigation";
 import { absoluteSiteUrl } from "@/lib/site-url";
 
 export const revalidate = 30;
@@ -226,6 +227,20 @@ export default async function SaintsDirectoryPage({ searchParams }: PageProps) {
     ...(deathCountryId && { death_country_id: deathCountryId }),
     ...(nationalityId && { nationality_id: nationalityId }),
   };
+  const directoryHref = buildSaintsDirectoryHref({
+    search,
+    typeFilters,
+    genderFilters,
+    periodFilters,
+    eraFilters,
+    patronageFilters,
+    orderId,
+    occupationId,
+    birthCountryId,
+    deathCountryId,
+    nationalityId,
+    page,
+  });
   const [res, facetResponse, orderResponse, occupationResponse, countryResponse] =
     await Promise.all([
       fetchPersons({ page, per_page: 18, ...discoveryParams }),
@@ -586,7 +601,7 @@ export default async function SaintsDirectoryPage({ searchParams }: PageProps) {
             return (
               <Link
                 key={p.id as string}
-                href={`/swieci/${p.slug as string}`}
+                href={buildPersonProfileHref(String(p.slug), directoryHref)}
                 className="group flex flex-col justify-between rounded-2xl border border-gold-500/20 bg-white p-6 shadow-sm transition-all hover:border-gold-500/50 hover:shadow-md"
               >
                 <div>

@@ -451,12 +451,12 @@ Długie aliasy i teksty utrudniają znalezienie daty, wspomnienia lub źródła.
 **Tests**
 
 - [x] Backend: zgodność pól i widoczności.
-- [ ] Frontend: warunkowe sekcje i brak pustych anchorów.
-- [ ] E2E mobile: przejście do źródeł w ≤2 działaniach, back do wyników zachowuje filtry.
+- [x] Frontend/E2E: każdy anchor w TOC wskazuje wyrenderowaną, niepustą sekcję.
+- [x] E2E mobile: przejście do źródeł w dwóch tapnięciach, powrót do katalogu zachowuje search i typ.
 
 **Infrastructure**
 
-- [ ] Brak nowej infrastruktury.
+- [x] Brak nowej infrastruktury; zachowanie korzysta z istniejących tras Next.
 
 **Definition of Done**
 

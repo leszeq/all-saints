@@ -31,13 +31,19 @@ import type { PersonCommemoration } from "@/lib/calendar";
 import { patronageConceptSlug } from "@/lib/patronages";
 import { absoluteSiteUrl } from "@/lib/site-url";
 import { getPublicationReviewBadge } from "@/lib/person-review-summary";
+import { getDirectoryReturnHref } from "@/lib/person-profile-navigation";
 import { MarkdownContent, stripMarkdown } from "@/components/markdown-content";
+
+interface PersonProfileSearchParams {
+  sources_page?: string | string[];
+  return_to?: string | string[];
+}
 
 interface PageProps {
   params: Promise<{
     slug: string;
   }>;
-  searchParams?: Promise<{ sources_page?: string | string[] }>;
+  searchParams?: Promise<PersonProfileSearchParams>;
 }
 
 const SOURCES_PER_PAGE = 24;
@@ -108,11 +114,12 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
   const [{ slug }, dictionary, query] = await Promise.all([
     params,
     getWebDictionary(DEFAULT_WEB_UI_LOCALE),
-    searchParams ?? Promise.resolve({} as { sources_page?: string | string[] }),
+    searchParams ?? Promise.resolve({} as PersonProfileSearchParams),
   ]);
   const copy = dictionary.personProfile;
   const domain = dictionary.domain;
   const sourcesPage = parseSourcesPage(query.sources_page);
+  const returnToDirectory = getDirectoryReturnHref(query.return_to);
   let person: Record<string, unknown> | null = null;
 
   try {
@@ -261,7 +268,7 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
       <section className="bg-gradient-to-br from-burgundy-900 via-burgundy-800 to-burgundy-700 py-16 text-white">
         <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
           <Link
-            href="/swieci"
+            href={returnToDirectory}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-400 hover:text-gold-300 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -535,6 +542,7 @@ export default async function PersonDetailPage({ params, searchParams }: PagePro
           page={sourcePage}
           pages={sourcePages}
           profilePath={`/swieci/${encodeURIComponent(String(person.slug))}`}
+          returnTo={query.return_to ? returnToDirectory : undefined}
         />
         <PersonFeedback
           title={copy.feedbackTitle}
