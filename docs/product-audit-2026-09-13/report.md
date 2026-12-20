@@ -679,7 +679,7 @@ Nie wyznaczałbym sukcesu celem „najwięcej rekordów”. Wyznaczyłbym go lic
 
 # 35. Formalny postęp audytu — 20 grudnia 2026
 
-Postęp wykonania backlogu wynosi **190 z 324 jawnych kryteriów checklisty (58,6%)**. To prosty, nieważony wskaźnik ukończonych pól `[x]` w 16 priorytetowych epikach pliku `backlog.md`; nie jest oceną gotowości produktu, wagą ryzyka ani procentem zrealizowania wszystkich 40 planów implementacji.
+Postęp wykonania backlogu wynosi **193 z 324 jawnych kryteriów checklisty (59,6%)**. To prosty, nieważony wskaźnik ukończonych pól `[x]` w 16 priorytetowych epikach pliku `backlog.md`; nie jest oceną gotowości produktu, wagą ryzyka ani procentem zrealizowania wszystkich 40 planów implementacji.
 
 | FEATURE | Ukończone kryteria | Postęp |
 |---|---:|---:|
@@ -687,7 +687,7 @@ Postęp wykonania backlogu wynosi **190 z 324 jawnych kryteriów checklisty (58,
 | FEATURE-001 | 14 / 18 | 77,8% |
 | FEATURE-002 | 19 / 19 | 100,0% |
 | FEATURE-003 | 20 / 20 | 100,0% |
-| FEATURE-004 | 36 / 40 | 90,0% |
+| FEATURE-004 | 39 / 40 | 97,5% |
 | FEATURE-006 | 18 / 24 | 75,0% |
 | FEATURE-009 | 14 / 18 | 77,8% |
 | FEATURE-007 | 0 / 18 | 0,0% |
@@ -699,6 +699,6 @@ Postęp wykonania backlogu wynosi **190 z 324 jawnych kryteriów checklisty (58,
 | FEATURE-037 | 0 / 18 | 0,0% |
 | FEATURE-038 | 0 / 22 | 0,0% |
 | FEATURE-016 | 0 / 22 | 0,0% |
-| **Łącznie** | **190 / 324** | **58,6%** |
+| **Łącznie** | **193 / 324** | **59,6%** |
 
-W ostatnich przyrostach FEATURE-004 otrzymał jawny publiczny identyfikator treści, audytowany rollback jako nowy draft oraz separację publicznego dostępu do plików avatara od chronionego podglądu redakcyjnego. Publiczne źródła i wyszukiwanie korzystają z rewizji wskazanej do publikacji. Trzy kryteria DoD oznaczono jako ukończone. Pozostałe otwarte warunki FEATURE-004 to: pełne potwierdzenie granicy wszystkich writerów w minimum backendowym, outbox 036 po wprowadzeniu projekcji asynchronicznych, atomowa publikacja oraz zachowanie kontraktu odpowiedzi legacy w okresie migracji.
+W ostatnich przyrostach FEATURE-004 otrzymał jawny publiczny identyfikator treści, audytowany rollback jako nowy draft oraz separację publicznego dostępu do plików avatara od chronionego podglądu redakcyjnego. Publiczne źródła i wyszukiwanie korzystają z rewizji wskazanej do publikacji. Uzupełniono audyt zapisów wewnętrznych sugestii AI i potwierdzono atomowość publikacji oraz addytywną zgodność kontraktu legacy. FEATURE-004 ma **39/40 kryteriów (97,5%)**. Jedyny odroczony punkt to outbox dla asynchronicznych projekcji publikacji: obecnie takie projekcje nie są uruchamiane przez publikację, więc outbox należy dodać razem z pierwszym takim konsumentem.

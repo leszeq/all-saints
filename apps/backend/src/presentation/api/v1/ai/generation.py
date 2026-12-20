@@ -5,10 +5,13 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from loguru import logger
 
-from src.application.services.ai_summary_service import AISummaryService
+from src.application.services.ai_summary_service import (
+    AISuggestionGenerationConflictError,
+    AISummaryService,
+)
 from src.application.services.ai_vector_service import AIVectorService
 from src.domain.identity.models import User
 from src.infrastructure.ai.embeddings import EmbeddingUnavailableError
@@ -24,6 +27,7 @@ from src.presentation.api.v1.ai.schemas import (
     TaggingResponse,
 )
 from src.presentation.api.v1.auth.router import require_permission
+from src.presentation.audit import audit_context_from_request
 
 router = APIRouter()
 
@@ -77,12 +81,24 @@ async def generate_embedding(
 )
 async def generate_summary(
     person_id: uuid.UUID,
+    request: Request,
     ai_service: Annotated[AISummaryService, Depends(get_ai_summary_service)],
-    _user: Annotated[User, Depends(require_permission("persons", "update"))],
+    current_user: Annotated[User, Depends(require_permission("persons", "update"))],
     max_words: Annotated[int, Query(ge=20, le=500)] = 100,
 ) -> SummaryResponse:
     """Generate or regenerate an AI biography summary."""
-    summary = await ai_service.generate_summary(person_id, max_words=max_words)
+    try:
+        summary = await ai_service.generate_summary(
+            person_id,
+            max_words=max_words,
+            user_id=current_user.id,
+            audit_context=audit_context_from_request(request, current_user),
+        )
+    except AISuggestionGenerationConflictError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={"message": str(exc), "code": "ai_suggestion_conflict", "kind": exc.kind},
+        ) from exc
 
     if summary is None:
         raise HTTPException(
@@ -109,12 +125,22 @@ async def generate_summary(
 )
 async def generate_tags(
     person_id: uuid.UUID,
+    request: Request,
     ai_service: Annotated[AISummaryService, Depends(get_ai_summary_service)],
-    _user: Annotated[User, Depends(require_permission("persons", "update"))],
+    current_user: Annotated[User, Depends(require_permission("persons", "update"))],
 ) -> TaggingResponse:
     """Generate or regenerate AI tag suggestions for a single person."""
     try:
-        tags = await ai_service.extract_person_tags(person_id)
+        tags = await ai_service.extract_person_tags(
+            person_id,
+            user_id=current_user.id,
+            audit_context=audit_context_from_request(request, current_user),
+        )
+    except AISuggestionGenerationConflictError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={"message": str(exc), "code": "ai_suggestion_conflict", "kind": exc.kind},
+        ) from exc
     except TaggingUnavailableError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

@@ -275,7 +275,7 @@ PATCH treści osoby published może zmienić live bez ponownej recenzji; tłumac
 
 **Backend**
 
-- [ ] Minimum: blokada niedozwolonych zapisów do published i audyt wszystkich writerów. Docelowo pełny RevisionService i publiczna projekcja rewizji.
+- [x] Minimum: wszystkie publiczne mutacje published przechodzą przez guard i audyt; wewnętrzne sugestie AI są sprawdzane po wersji, serializowane blokadą wiersza i audytowane bez zmiany publicznej wersji. Publiczny RevisionService/projekcja obsługują scalarne i obecnie typowane sekcje.
 - [x] Pierwszy etap RevisionService: `POST /persons/{id}/revisions` tworzy trwały snapshot draftu z `base_version` i nie zmienia danych live.
 - [x] RevisionCommand z `expected_version` dla rozpoczęcia rewizji.
 - [x] `PATCH /revisions/{id}` aktualizuje walidowane pola profilu w draftcie, zwiększa wersję rewizji i zapisuje audyt.
@@ -321,15 +321,15 @@ PATCH treści osoby published może zmienić live bez ponownej recenzji; tłumac
 **Infrastructure**
 
 - [x] Po publikacji invalidacja cache: endpoint publikacji rewizji czyści przestrzeń Redis `saints:calendar:*` po udanej publikacji; awaria Redis pozostaje fail-open, a TTL ogranicza ewentualne dane nieaktualne.
-- [ ] outbox 036 gdy pojawiają się async projekcje.
+- [ ] outbox 036 dla asynchronicznych projekcji publikacji; obecnie publikacja nie dispatchuje takich zadań, a invalidacja kalendarza jest synchroniczna i bezpośrednia.
 
 **Definition of Done**
 
 - [x] Publiczny profil wskazuje jednoznaczną wersję snapshotu rewizji albo bazowej wersji legacy; cytowanie prowadzi do widocznego identyfikatora, a dotychczasowe kotwice `#wersja-N` zachowują działanie.
 - [x] draft nie przecieka w źródłach, mediach ani search: publiczne źródła i search korzystają z wybranej rewizji, a pliki niepowiązane z opublikowanym portretem są dostępne tylko przez chroniony podgląd redakcyjny.
-- [ ] publikacja atomowa.
+- [x] publikacja atomowa: zmiana Person, synchronizowane relacje, wskaźnik rewizji, status rewizji i audyt są w jednej transakcji SQLAlchemy, commitowanej przez zależność DB po poprawnym zakończeniu requestu.
 - [x] rollback tworzy nową rewizję draft z nowym numerem i bieżącą wersją bazową; publiczny profil zmienia się dopiero po zwykłej recenzji i publikacji.
-- [ ] legacy response zachowany w okresie migracji.
+- [x] legacy response zachowany w okresie migracji: dotychczasowe pola i fallback live pozostają, a `review_summary.content_version` jest opcjonalnym polem addytywnym.
 
 **Dependencies**
 
