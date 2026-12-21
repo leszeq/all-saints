@@ -505,16 +505,16 @@ Portal nie obsługuje kraju, zakonu, zawodu, dokładnego wieku ani męczeństwa 
 
 **Backend**
 
-- [ ] Rozszerzyć PersonQueryService i GET /persons o order_id, occupation_id, nationality_id oraz zakres dat po 015.
-- [ ] GET /persons/facets lub osobny search router z FacetCountsSchema. Country filter rozbić na typed geography.
-- [ ] zapytania EXISTS, whitelist enum, published_only.
+- [x] Rozszerzyć PersonQueryService i GET /persons o order_id, occupation_id, nationality_id oraz zakres dat po 015.
+- [x] GET /persons/facets lub osobny search router z FacetCountsSchema. Country filter rozbić na typed geography.
+- [x] zapytania EXISTS, whitelist enum, published_only.
 
 **Database**
 
-- [ ] Wykorzystać PersonOrder/PersonOccupation i kraje.
-- [ ] indeksy FK po obu stronach relacji.
+- [x] Wykorzystać PersonOrder/PersonOccupation i kraje.
+- [x] indeksy FK po obu stronach relacji.
 - [ ] nowe role miejsca zależą od 017, martyrdom od 015.
-- [ ] brak fikcyjnego backfillu z tekstu.
+- [x] brak fikcyjnego backfillu z tekstu.
 
 **Frontend**
 
@@ -525,19 +525,19 @@ Portal nie obsługuje kraju, zakonu, zawodu, dokładnego wieku ani męczeństwa 
 
 **Tests**
 
-- [ ] Backend: OR wewnątrz/AND między fasetami, właściwe counts bez draftów.
+- [x] Backend: OR wewnątrz/AND między fasetami, właściwe counts bez draftów.
 - [ ] Frontend: normalizacja page/URL, reset.
 - [ ] E2E: dominikanie+okres, patronat+zawód, 0 results.
 
 **Infrastructure**
 
-- [ ] Bez nowego silnika wyszukiwania.
+- [x] Bez nowego silnika wyszukiwania.
 
 **Definition of Done**
 
-- [ ] Każda faseta ma opis semantyki.
-- [ ] counts zgodne z wynikami i zasadą self-excluding jeśli zastosowana.
-- [ ] filtr nie zwraca osoby wyłącznie na podstawie słowa w biografii.
+- [x] Każda faseta ma opis semantyki.
+- [x] counts zgodne z wynikami i zasadą self-excluding jeśli zastosowana.
+- [x] filtr nie zwraca osoby wyłącznie na podstawie słowa w biografii.
 
 **Dependencies**
 

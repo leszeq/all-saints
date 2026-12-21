@@ -382,6 +382,10 @@ Backend: OR wewnątrz/AND między fasetami, właściwe counts bez draftów; Fron
 
 Bez nowego silnika wyszukiwania.
 
+**Zrealizowany przyrost (21 grudnia 2026)**
+
+Publiczny katalog i `/persons/facets` obsługują relacyjne filtry zakonu, zawodu i kraju/narodowości oraz zakresy lat. Predykaty relacji używają `EXISTS`, a wynik i fasety ograniczają się do opublikowanych profili. Dodano indeksy odwrotnego kierunku dla `person_orders.order_id` i `person_occupations.occupation_id`; złożone klucze główne relacji już indeksują `person_id` jako pierwszą kolumnę. Test API obejmuje OR w typach osoby, AND między fasetami, counts bez draftów i brak dopasowania relacji wyłącznie na podstawie tekstu biografii. Role miejsca oraz filtr męczeństwa pozostają zależne od FEATURE-017/015.
+
 **Dependencies**
 
 008 benchmark; 014/015/017 dla pełnego zestawu, obecne order/country dostępne wcześniej.

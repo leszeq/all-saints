@@ -1417,6 +1417,7 @@ class PersonOccupation(Base):
     """Association: Person ↔ Occupation."""
 
     __tablename__ = "person_occupations"
+    __table_args__ = (Index("ix_person_occupations_occupation_id", "occupation_id"),)
 
     person_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -1437,6 +1438,7 @@ class PersonOrder(Base):
     """Association: Person ↔ ReligiousOrder."""
 
     __tablename__ = "person_orders"
+    __table_args__ = (Index("ix_person_orders_order_id", "order_id"),)
 
     person_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),

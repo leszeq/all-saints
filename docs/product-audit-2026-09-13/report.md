@@ -764,3 +764,31 @@ Postęp checklisty wzrósł do **208 z 324 kryteriów (64,2%)**. To nieważony w
 W FEATURE-009 profil przekazuje bezpieczny, lokalny adres filtrowanego katalogu do linku powrotnego. Walidacja odrzuca zewnętrzne URL-e i inne ścieżki; paginacja źródeł zachowuje adres powrotu. E2E na widoku mobilnym potwierdza przejście z wyników do źródeł w dwóch tapnięciach i powrót z zachowaniem wyszukiwania oraz typu osoby. Test TOC sprawdza, że każdy anchor wskazuje istniejącą sekcję z treścią. Zamknięto też kryterium braku nowej infrastruktury. Pozostaje późniejszy model bloków biografii zależny od FEATURE-016, dlatego FEATURE-009 ma **17/18**.
 
 Weryfikacja tej iteracji: testy web **14/14**, E2E crawler i mobilna eksploracja **5/5**, TypeScript i lint web/admin przeszły. CSP nadal działa wyłącznie w trybie Report-Only; FEATURE-005 pozostaje 13/14, a FEATURE-038 0/22.
+
+# 38. Formalny postęp audytu — 21 grudnia 2026, aktualizacja
+
+Postęp checklisty wzrósł do **219 z 324 kryteriów (67,6%)**. To nieważony wskaźnik `[x]` w 16 epikach backlogu.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 18 / 18 | 100,0% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 40 / 40 | 100,0% |
+| FEATURE-006 | 24 / 24 | 100,0% |
+| FEATURE-009 | 17 / 18 | 94,4% |
+| FEATURE-007 | 11 / 18 | 61,1% |
+| FEATURE-008 | 13 / 19 | 68,4% |
+| FEATURE-010 | 15 / 17 | 88,2% |
+| FEATURE-012 | 15 / 20 | 75,0% |
+| FEATURE-013 | 14 / 17 | 82,4% |
+| FEATURE-025 | 0 / 18 | 0,0% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **219 / 324** | **67,6%** |
+
+W FEATURE-007 zamknięto część katalogową: filtry relacyjne i zakresy dat, typowane filtry krajów, endpoint faset oraz ograniczenie widoczności do opublikowanych profili. Test API sprawdza sumowanie alternatywnych typów osoby, przecięcie różnych faset, zgodność counts z opublikowanym zbiorem oraz odrzucenie dopasowania, gdy termin występuje tylko w biografii. Dodano brakujące indeksy FK po stronie zakonu i zawodu; kolumnę `person_id` obejmują pierwsze kolumny złożonych kluczy głównych relacji. Otwarte zostają filtry ról miejsc i męczeństwa zależne od FEATURE-017/015 oraz frontendowe testy URL/back-forward i scenariusze E2E.
+
+Zmiany schematu: migracja `0033_facet_relation_indexes` dodaje dwa indeksy odwrotnego kierunku. Zastosowano ją do lokalnej bazy developerskiej i odczytano definicje obu indeksów z PostgreSQL. Test `test_public_catalogue_relational_filters_and_facets_exclude_drafts` przeszedł (**1/1**, `--no-cov`). Przy uruchomieniu z domyślną konfiguracją test także przeszedł, lecz pojedynczy test nie spełnia globalnego progu coverage 80% (wynik 52%), więc pytest zwrócił kod błędu. Migracji nie zastosowano w środowisku produkcyjnym.

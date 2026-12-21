@@ -573,6 +573,23 @@ async def test_public_catalogue_relational_filters_and_facets_exclude_drafts(
         birth_year=1880,
         death_year=1950,
     )
+    blessed = Person(
+        id=uuid.uuid4(),
+        slug="bl-pasujaca-faseta",
+        canonical_name="Bł. Pasująca Faseta",
+        person_type=PersonType.BLESSED.value,
+        status=PublicationStatus.PUBLISHED.value,
+        gender=Gender.FEMALE.value,
+    )
+    text_only = Person(
+        id=uuid.uuid4(),
+        slug="sw-relacja-tylko-w-tekście",
+        canonical_name="Św. Relacja tylko w tekście",
+        person_type=PersonType.SAINT.value,
+        status=PublicationStatus.PUBLISHED.value,
+        gender=Gender.MALE.value,
+        summary_pl="W biogramie pojawia się unikatowekryterium, bez przypisania do zakonu.",
+    )
     draft = Person(
         id=uuid.uuid4(),
         slug="draft-faseta",
@@ -583,7 +600,7 @@ async def test_public_catalogue_relational_filters_and_facets_exclude_drafts(
         birth_year=1890,
         death_year=1960,
     )
-    db_session.add_all([country, order, occupation, matching, order_only, draft])
+    db_session.add_all([country, order, occupation, matching, order_only, blessed, text_only, draft])
     await db_session.flush()
     db_session.add_all(
         [
@@ -598,6 +615,7 @@ async def test_public_catalogue_relational_filters_and_facets_exclude_drafts(
     filtered = await async_client.get(
         "/api/v1/persons",
         params={
+            "person_type": [PersonType.SAINT.value, PersonType.BLESSED.value],
             "order_id": str(order.id),
             "occupation_id": str(occupation.id),
             "birth_year_from": 1885,
@@ -609,10 +627,29 @@ async def test_public_catalogue_relational_filters_and_facets_exclude_drafts(
     assert filtered.json()["total"] == 1
     assert filtered.json()["items"][0]["slug"] == matching.slug
 
+    one_facet_or = await async_client.get(
+        "/api/v1/persons",
+        params={"person_type": [PersonType.SAINT.value, PersonType.BLESSED.value]},
+    )
+    assert one_facet_or.status_code == 200
+    assert {item["slug"] for item in one_facet_or.json()["items"]} == {
+        matching.slug,
+        order_only.slug,
+        blessed.slug,
+        text_only.slug,
+    }
+
+    text_is_not_a_relation = await async_client.get(
+        "/api/v1/persons",
+        params={"search": "unikatowekryterium", "order_id": str(order.id)},
+    )
+    assert text_is_not_a_relation.status_code == 200
+    assert text_is_not_a_relation.json()["total"] == 0
+
     facets = await async_client.get("/api/v1/persons/facets")
     assert facets.status_code == 200
     facet_data = facets.json()
-    assert facet_data["total"] == 2
+    assert facet_data["total"] == 4
     assert facet_data["orders"] == [{"id": str(order.id), "count": 2}]
     assert facet_data["occupations"] == [{"id": str(occupation.id), "count": 1}]
     assert facet_data["birth_countries"] == [{"id": str(country.id), "count": 1}]
@@ -623,4 +660,4 @@ async def test_public_catalogue_relational_filters_and_facets_exclude_drafts(
         params={"search": "Pasująca"},
     )
     assert searched_facets.status_code == 200
-    assert searched_facets.json()["total"] == 1
+    assert searched_facets.json()["total"] == 2
