@@ -792,3 +792,31 @@ Postęp checklisty wzrósł do **219 z 324 kryteriów (67,6%)**. To nieważony w
 W FEATURE-007 zamknięto część katalogową: filtry relacyjne i zakresy dat, typowane filtry krajów, endpoint faset oraz ograniczenie widoczności do opublikowanych profili. Test API sprawdza sumowanie alternatywnych typów osoby, przecięcie różnych faset, zgodność counts z opublikowanym zbiorem oraz odrzucenie dopasowania, gdy termin występuje tylko w biografii. Dodano brakujące indeksy FK po stronie zakonu i zawodu; kolumnę `person_id` obejmują pierwsze kolumny złożonych kluczy głównych relacji. Otwarte zostają filtry ról miejsc i męczeństwa zależne od FEATURE-017/015 oraz frontendowe testy URL/back-forward i scenariusze E2E.
 
 Zmiany schematu: migracja `0033_facet_relation_indexes` dodaje dwa indeksy odwrotnego kierunku. Zastosowano ją do lokalnej bazy developerskiej i odczytano definicje obu indeksów z PostgreSQL. Test `test_public_catalogue_relational_filters_and_facets_exclude_drafts` przeszedł (**1/1**, `--no-cov`). Przy uruchomieniu z domyślną konfiguracją test także przeszedł, lecz pojedynczy test nie spełnia globalnego progu coverage 80% (wynik 52%), więc pytest zwrócił kod błędu. Migracji nie zastosowano w środowisku produkcyjnym.
+
+# 39. Formalny postęp audytu — 27 grudnia 2026, aktualizacja
+
+Postęp checklisty wzrósł do **224 z 324 kryteriów (69,1%)**. To nieważony wskaźnik `[x]` w 16 epikach backlogu.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 18 / 18 | 100,0% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 40 / 40 | 100,0% |
+| FEATURE-006 | 24 / 24 | 100,0% |
+| FEATURE-009 | 17 / 18 | 94,4% |
+| FEATURE-007 | 16 / 18 | 88,9% |
+| FEATURE-008 | 13 / 19 | 68,4% |
+| FEATURE-010 | 15 / 17 | 88,2% |
+| FEATURE-012 | 15 / 20 | 75,0% |
+| FEATURE-013 | 14 / 17 | 82,4% |
+| FEATURE-025 | 0 / 18 | 0,0% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **224 / 324** | **69,1%** |
+
+W FEATURE-007 domknięto widok katalogu: selektory krajów mają precyzyjne etykiety, mobilny drawer obejmuje te same filtry, pojedynczy chip usuwa wyłącznie wybrane kryterium, a pozostały stan zachowuje się w URL i historii przeglądarki. Niepoprawny numer strony jest sprowadzany do pierwszej strony. Testy helpera URL potwierdzają serializację, normalizację wartości, reset i odrzucenie niepoprawnej paginacji. Pozostaje kryterium E2E dla kombinacji dominikanie+okres, patronat+zawód i pustego wyniku; zależne role miejsc i filtr męczeństwa pozostają poza tym przyrostem.
+
+Weryfikacja: web unit **16/16**, TypeScript i ESLint zmienionych plików przeszły. Pełnego zestawu E2E dla kombinacji faset nie uruchamiano.

@@ -518,15 +518,15 @@ Portal nie obsługuje kraju, zakonu, zawodu, dokładnego wieku ani męczeństwa 
 
 **Frontend**
 
-- [ ] web/swieci: URL jako źródło filtrów, FacetPanel, licznik, chips remove.
-- [ ] select kraj z precyzyjną nazwą już w v1.
-- [ ] mobile drawer.
-- [ ] stabilny back/forward.
+- [x] web/swieci: URL jako źródło filtrów, FacetPanel, licznik, chips remove.
+- [x] select kraj z precyzyjną nazwą już w v1.
+- [x] mobile drawer.
+- [x] stabilny back/forward.
 
 **Tests**
 
 - [x] Backend: OR wewnątrz/AND między fasetami, właściwe counts bez draftów.
-- [ ] Frontend: normalizacja page/URL, reset.
+- [x] Frontend: normalizacja page/URL, reset.
 - [ ] E2E: dominikanie+okres, patronat+zawód, 0 results.
 
 **Infrastructure**

@@ -384,7 +384,7 @@ Bez nowego silnika wyszukiwania.
 
 **Zrealizowany przyrost (21 grudnia 2026)**
 
-Publiczny katalog i `/persons/facets` obsługują relacyjne filtry zakonu, zawodu i kraju/narodowości oraz zakresy lat. Predykaty relacji używają `EXISTS`, a wynik i fasety ograniczają się do opublikowanych profili. Dodano indeksy odwrotnego kierunku dla `person_orders.order_id` i `person_occupations.occupation_id`; złożone klucze główne relacji już indeksują `person_id` jako pierwszą kolumnę. Test API obejmuje OR w typach osoby, AND między fasetami, counts bez draftów i brak dopasowania relacji wyłącznie na podstawie tekstu biografii. Role miejsca oraz filtr męczeństwa pozostają zależne od FEATURE-017/015.
+Publiczny katalog i `/persons/facets` obsługują relacyjne filtry zakonu, zawodu i kraju/narodowości oraz zakresy lat. Predykaty relacji używają `EXISTS`, a wynik i fasety ograniczają się do opublikowanych profili. Dodano indeksy odwrotnego kierunku dla `person_orders.order_id` i `person_occupations.occupation_id`; złożone klucze główne relacji już indeksują `person_id` jako pierwszą kolumnę. Frontend używa URL jako stanu filtrów, udostępnia dokładne selektory krajów, mobilny drawer i linki do usuwania pojedynczych chipów; nawigacja i paginacja zachowują stan przez adres. Numer strony jest normalizowany do dodatniej liczby całkowitej, a reset usuwa stan katalogu. Test API obejmuje OR w typach osoby, AND między fasetami, counts bez draftów i brak dopasowania relacji wyłącznie na podstawie tekstu biografii. Testy E2E konkretnych przecięć nadal pozostają otwarte; role miejsca oraz filtr męczeństwa zależą od FEATURE-017/015.
 
 **Dependencies**
 

@@ -475,6 +475,7 @@ const dictionary = {
     submit: "Filtruj",
     activeFilters: "Aktywne filtry:",
     clearFilters: "Wyczyść filtry",
+    removeFilter: "Usuń filtr",
     relationalFilters: "Filtry relacyjne",
     orderFilter: "Zakon lub wspólnota",
     occupationFilter: "Zawód lub powołanie",

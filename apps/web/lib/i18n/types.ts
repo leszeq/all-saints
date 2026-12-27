@@ -394,6 +394,7 @@ export interface WebDictionary {
     submit: string;
     activeFilters: string;
     clearFilters: string;
+    removeFilter: string;
     relationalFilters: string;
     orderFilter: string;
     occupationFilter: string;

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildSaintsDirectoryHref } from "./directory-state.ts";
+import {
+  buildSaintsDirectoryHref,
+  parseSaintsDirectoryPage,
+} from "./directory-state.ts";
 
 test("keeps all saints catalogue filters in a shareable URL", () => {
   assert.equal(
@@ -25,4 +28,19 @@ test("keeps all saints catalogue filters in a shareable URL", () => {
 test("omits the first page and empty catalogue state", () => {
   assert.equal(buildSaintsDirectoryHref({ page: 1 }), "/swieci");
   assert.equal(buildSaintsDirectoryHref({ search: "", page: 0 }), "/swieci");
+});
+
+test("normalizes malformed page query values to the first page", () => {
+  for (const value of [undefined, "", "0", "-2", "1.5", "nope", "9007199254740992"]) {
+    assert.equal(parseSaintsDirectoryPage(value), 1, `page=${String(value)}`);
+  }
+
+  assert.equal(parseSaintsDirectoryPage(["4", "2"]), 4);
+  assert.equal(parseSaintsDirectoryPage("003"), 3);
+});
+
+test("does not serialize invalid page values", () => {
+  assert.equal(buildSaintsDirectoryHref({ page: -1 }), "/swieci");
+  assert.equal(buildSaintsDirectoryHref({ page: 1.5 }), "/swieci");
+  assert.equal(buildSaintsDirectoryHref({ page: Number.POSITIVE_INFINITY }), "/swieci");
 });

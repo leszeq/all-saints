@@ -13,6 +13,14 @@ export type SaintsDirectoryState = {
   page?: number;
 };
 
+export function parseSaintsDirectoryPage(value: string | string[] | undefined): number {
+  const rawPage = Array.isArray(value) ? value[0] : value;
+  if (!rawPage || !/^\d+$/.test(rawPage)) return 1;
+
+  const page = Number(rawPage);
+  return Number.isSafeInteger(page) && page >= 1 ? page : 1;
+}
+
 /**
  * Keep catalogue state shareable and reversible by making the URL the single
  * source of truth for filters and pagination.
@@ -31,7 +39,9 @@ export function buildSaintsDirectoryHref(state: SaintsDirectoryState): string {
   if (state.birthCountryId) query.set("birth_country_id", state.birthCountryId);
   if (state.deathCountryId) query.set("death_country_id", state.deathCountryId);
   if (state.nationalityId) query.set("nationality_id", state.nationalityId);
-  if (state.page && state.page > 1) query.set("page", String(state.page));
+  if (Number.isSafeInteger(state.page) && (state.page ?? 0) > 1) {
+    query.set("page", String(state.page));
+  }
 
   const serialized = query.toString();
   return serialized ? `/swieci?${serialized}` : "/swieci";

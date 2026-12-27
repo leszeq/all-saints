@@ -19,7 +19,11 @@ import { highlightSearchText } from "@/lib/search-highlight";
 import type { ReligiousOrder } from "@/lib/orders";
 import { stripMarkdown } from "@/components/markdown-content";
 import { directoryRobots, type DirectorySearchParams } from "@/lib/directory-metadata";
-import { buildSaintsDirectoryHref } from "@/lib/directory-state";
+import {
+  buildSaintsDirectoryHref,
+  parseSaintsDirectoryPage,
+  type SaintsDirectoryState,
+} from "@/lib/directory-state";
 import { buildPersonProfileHref } from "@/lib/person-profile-navigation";
 import { absoluteSiteUrl } from "@/lib/site-url";
 
@@ -212,7 +216,7 @@ export default async function SaintsDirectoryPage({ searchParams }: PageProps) {
   const birthCountryId = firstParamValue(params.birth_country_id);
   const deathCountryId = firstParamValue(params.death_country_id);
   const nationalityId = firstParamValue(params.nationality_id);
-  const page = Number(firstParamValue(params.page) || "1");
+  const page = parseSaintsDirectoryPage(params.page);
 
   const discoveryParams = {
     ...(search && { search }),
@@ -227,7 +231,7 @@ export default async function SaintsDirectoryPage({ searchParams }: PageProps) {
     ...(deathCountryId && { death_country_id: deathCountryId }),
     ...(nationalityId && { nationality_id: nationalityId }),
   };
-  const directoryHref = buildSaintsDirectoryHref({
+  const directoryState: SaintsDirectoryState = {
     search,
     typeFilters,
     genderFilters,
@@ -240,7 +244,10 @@ export default async function SaintsDirectoryPage({ searchParams }: PageProps) {
     deathCountryId,
     nationalityId,
     page,
-  });
+  };
+  const directoryHref = buildSaintsDirectoryHref(directoryState);
+  const directoryHrefFor = (overrides: Partial<SaintsDirectoryState>) =>
+    buildSaintsDirectoryHref({ ...directoryState, page: 1, ...overrides });
   const [res, facetResponse, orderResponse, occupationResponse, countryResponse] =
     await Promise.all([
       fetchPersons({ page, per_page: 18, ...discoveryParams }),
@@ -264,51 +271,73 @@ export default async function SaintsDirectoryPage({ searchParams }: PageProps) {
   const findCount = (items: FacetCount[] | undefined, id: string) =>
     items?.find((item) => item.id === id)?.count ?? 0;
   const activeFilters = [
+    ...(search
+      ? [{
+          label: search,
+          context: copy.searchAriaLabel,
+          removeHref: directoryHrefFor({ search: "" }),
+        }]
+      : []),
     ...typeFilters.map((value) => ({
       label: resolveDictionaryValue(domain.personTypes, value)?.label ?? value,
       context: resolveDictionaryValue(domain.personTypes, value)?.description ?? value,
+      removeHref: directoryHrefFor({ typeFilters: typeFilters.filter((item) => item !== value) }),
     })),
     ...genderFilters.map((value) => ({
       label: resolveDictionaryLabel(copy.genderLabels, value) ?? value,
       context: copy.genderContext,
+      removeHref: directoryHrefFor({ genderFilters: genderFilters.filter((item) => item !== value) }),
     })),
     ...periodFilters.map((value) => ({
       label: resolveDictionaryValue(domain.historicalPeriods, value)?.range ?? value,
       context: resolveDictionaryValue(domain.historicalPeriods, value)?.title ?? value,
+      removeHref: directoryHrefFor({ periodFilters: periodFilters.filter((item) => item !== value) }),
     })),
     ...eraFilters.map((value) => ({
       label: resolveDictionaryLabel(domain.eras, value) ?? value,
       context: copy.eraContext,
+      removeHref: directoryHrefFor({ eraFilters: eraFilters.filter((item) => item !== value) }),
     })),
     ...patronageFilters.map((value) => ({
       label: resolveDictionaryValue(domain.patronageGroups, value)?.title ?? value,
       context: resolveDictionaryValue(domain.patronageGroups, value)?.detail ?? value,
+      removeHref: directoryHrefFor({
+        patronageFilters: patronageFilters.filter((item) => item !== value),
+      }),
     })),
     ...(orderId
-      ? [{ label: findLabel(orders, orderId, copy.orderFilter), context: copy.orderFilter }]
+      ? [{
+          label: findLabel(orders, orderId, copy.orderFilter),
+          context: copy.orderFilter,
+          removeHref: directoryHrefFor({ orderId: undefined }),
+        }]
       : []),
     ...(occupationId
       ? [{
           label: findLabel(occupations, occupationId, copy.occupationFilter),
           context: copy.occupationFilter,
+          removeHref: directoryHrefFor({ occupationId: undefined }),
         }]
       : []),
     ...(birthCountryId
       ? [{
           label: findLabel(countries, birthCountryId, copy.birthCountryFilter),
           context: copy.birthCountryFilter,
+          removeHref: directoryHrefFor({ birthCountryId: undefined }),
         }]
       : []),
     ...(deathCountryId
       ? [{
           label: findLabel(countries, deathCountryId, copy.deathCountryFilter),
           context: copy.deathCountryFilter,
+          removeHref: directoryHrefFor({ deathCountryId: undefined }),
         }]
       : []),
     ...(nationalityId
       ? [{
           label: findLabel(countries, nationalityId, copy.nationalityFilter),
           context: copy.nationalityFilter,
+          removeHref: directoryHrefFor({ nationalityId: undefined }),
         }]
       : []),
   ];
@@ -512,13 +541,16 @@ export default async function SaintsDirectoryPage({ searchParams }: PageProps) {
           <div className="flex flex-wrap items-center gap-2 text-sm text-burgundy-900">
             <span className="font-semibold">{copy.activeFilters}</span>
             {activeFilters.map((filter) => (
-              <span
+              <Link
                 key={`${filter.context}-${filter.label}`}
+                href={filter.removeHref}
                 title={filter.context}
-                className="rounded-full border border-gold-500/30 bg-white px-3 py-1 text-xs font-semibold text-burgundy-800"
+                aria-label={`${copy.removeFilter}: ${filter.label}`}
+                className="inline-flex items-center gap-1 rounded-full border border-gold-500/30 bg-white px-3 py-1 text-xs font-semibold text-burgundy-800 transition-colors hover:bg-gold-50"
               >
                 {filter.label}
-              </span>
+                <span aria-hidden="true" className="text-base leading-none">×</span>
+              </Link>
             ))}
           </div>
           <Link href="/swieci" className="text-xs font-semibold text-burgundy-700 hover:underline">
