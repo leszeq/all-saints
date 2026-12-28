@@ -32,7 +32,9 @@ npm run test:e2e:a11y
 ```
 
 Polecenie uruchamia wymagane usługi Docker, wykonuje migracje, synchronizuje
-dedykowane konta demonstracyjne i uruchamia oba frontendy na portach 3000 i 3001.
+dedykowane konta demonstracyjne, idempotentnie ładuje startowe słowniki zawodów
+oraz referencyjny katalog zakonów i członkostw potrzebny przez publiczne filtry,
+a następnie uruchamia oba frontendy na portach 3000 i 3001.
 Istniejące serwery developerskie na tych portach zostaną wykorzystane ponownie.
 Playwright instaluje wyłącznie Chromium wymagane przez ten zestaw testów.
 

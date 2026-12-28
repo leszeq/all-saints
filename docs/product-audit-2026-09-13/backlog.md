@@ -527,7 +527,7 @@ Portal nie obsługuje kraju, zakonu, zawodu, dokładnego wieku ani męczeństwa 
 
 - [x] Backend: OR wewnątrz/AND między fasetami, właściwe counts bez draftów.
 - [x] Frontend: normalizacja page/URL, reset.
-- [ ] E2E: dominikanie+okres, patronat+zawód, 0 results.
+- [x] E2E: dominikanie+okres, patronat+zawód, 0 results.
 
 **Infrastructure**
 
@@ -576,20 +576,20 @@ Dobre mechanizmy SQL nie mają produktu jakościowego mierzonego na realnych pyt
 
 **Database**
 
-- [ ] Zachować FTS/trigram indeksy z migracji 0010/0016/0018.
-- [ ] modyfikować dopiero po EXPLAIN.
+- [x] Zachować FTS/trigram indeksy z migracji 0010/0016/0018.
+- [x] modyfikować dopiero po EXPLAIN.
 - [x] gold queries i expected IDs jako wersjonowane fixture, nie tabela produkcyjna.
 
 **Frontend**
 
 - [x] Komunikat powodów dopasowania, wyróżnienie dopasowanego aliasu.
 - [x] zero-results z przykładami i linkiem do korekty.
-- [ ] nie generować odpowiedzi NLP.
+- [x] nie generować odpowiedzi NLP.
 
 **Tests**
 
 - [x] Backend: ranking exact/alias/transliteration/typo i polskie formy.
-- [ ] Frontend: bezpieczne highlight, puste wyniki.
+- [x] Frontend: bezpieczne highlight, puste wyniki.
 - [ ] E2E: realny query set + ręczna ocena MRR/nDCG przed/po.
 
 **Infrastructure**
@@ -608,6 +608,25 @@ też opcjonalne `search_match`; UI bezpiecznie wyróżnia dopasowaną nazwę i
 prowadzi z pustego wyniku do przykładów albo korekty zapytania. Automatyczny
 baseline z lokalnej bazy jest zapisany w
 `apps/backend/data/search/search_gold_v1_baseline.json`.
+
+**Zrealizowany przyrost (28 grudnia 2026)**
+
+Zakresy podświetlenia wydzielono do czystej funkcji obsługującej polskie znaki,
+wielokrotne trafienia i offsets UTF-16. Renderowanie używa tekstowych dzieci
+React, a test SSR potwierdza escapowanie niezaufanego tekstu zamiast wykonania
+HTML. Scenariusz pustego wyszukiwania w E2E pokazuje przykłady i pozwala
+wyczyścić zapytanie. Publiczna ścieżka katalogu pozostaje deterministycznym
+wyszukiwaniem SQL; nie generuje odpowiedzi NLP. Zachowano indeksy FTS/trigram z
+migracji 0010/0016/0018; istniejący artefakt EXPLAIN katalogu pozostaje punktem
+odniesienia i w tym przyroście nie zmieniano indeksów.
+
+Lokalny świeży przebieg 100 zapytań dał top-5 **0,95**, MRR@10 **0,95**,
+nDCG@10 **0,95** i zero-results **0,00**. Pięć niezaliczonych zapytań dotyczy
+Faustyny Kowalskiej: fixture oczekuje sluga `sw-faustyna-kowalska`, który w
+lokalnej bazie jest miękko usunięty; aktywny profil `sw-faustyna-kowalska-1`
+o tej samej nazwie zajmuje pierwszą pozycję. Fixture pozostaje bez zmian do
+uzgodnienia kanonicznej tożsamości rekordu. Ręczna ocena query setu i brak
+regresji exact-name pozostają otwarte.
 
 **Definition of Done**
 
@@ -654,7 +673,7 @@ Osoba nie ma publicznej listy swoich obchodów; pusty dzień i niepełny katalog
 
 - [x] Wykorzystać Feast/LiturgicalCalendar.
 - [x] początkowo metadane opisowe zakresu.
-- [ ] jeśli utrwalane, coverage_status i coverage_note, nie procent oparty tylko na liczbie wpisów.
+- [x] jeśli utrwalane, coverage_status i coverage_note, nie procent oparty tylko na liczbie wpisów.
 
 **Frontend**
 
@@ -671,7 +690,7 @@ Osoba nie ma publicznej listy swoich obchodów; pusty dzień i niepełny katalog
 **Infrastructure**
 
 - [x] Cache per calendar/date i wersja danych.
-- [ ] bez silnika reguł w tym przyroście.
+- [x] bez silnika reguł w tym przyroście.
 
 **Definition of Done**
 

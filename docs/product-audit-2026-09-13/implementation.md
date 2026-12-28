@@ -384,7 +384,7 @@ Bez nowego silnika wyszukiwania.
 
 **Zrealizowany przyrost (21 grudnia 2026)**
 
-Publiczny katalog i `/persons/facets` obsługują relacyjne filtry zakonu, zawodu i kraju/narodowości oraz zakresy lat. Predykaty relacji używają `EXISTS`, a wynik i fasety ograniczają się do opublikowanych profili. Dodano indeksy odwrotnego kierunku dla `person_orders.order_id` i `person_occupations.occupation_id`; złożone klucze główne relacji już indeksują `person_id` jako pierwszą kolumnę. Frontend używa URL jako stanu filtrów, udostępnia dokładne selektory krajów, mobilny drawer i linki do usuwania pojedynczych chipów; nawigacja i paginacja zachowują stan przez adres. Numer strony jest normalizowany do dodatniej liczby całkowitej, a reset usuwa stan katalogu. Test API obejmuje OR w typach osoby, AND między fasetami, counts bez draftów i brak dopasowania relacji wyłącznie na podstawie tekstu biografii. Testy E2E konkretnych przecięć nadal pozostają otwarte; role miejsca oraz filtr męczeństwa zależą od FEATURE-017/015.
+Publiczny katalog i `/persons/facets` obsługują relacyjne filtry zakonu, zawodu i kraju/narodowości oraz zakresy lat. Predykaty relacji używają `EXISTS`, a wynik i fasety ograniczają się do opublikowanych profili. Dodano indeksy odwrotnego kierunku dla `person_orders.order_id` i `person_occupations.occupation_id`; złożone klucze główne relacji już indeksują `person_id` jako pierwszą kolumnę. Seed tworzy początkowe etykiety zawodów, lecz nie dopisuje relacji osoba–zawód bez potwierdzonych danych. Frontend używa URL jako stanu filtrów, udostępnia dokładne selektory krajów, mobilny drawer i linki do usuwania pojedynczych chipów; nawigacja i paginacja zachowują stan przez adres. Numer strony jest normalizowany do dodatniej liczby całkowitej, a reset usuwa stan katalogu. Test API obejmuje OR w typach osoby, AND między fasetami, pozytywne przecięcie patronatu z zawodem, counts bez draftów i brak dopasowania relacji wyłącznie na podstawie tekstu biografii. Testy E2E pokrywają zakon+okres, patronat+zawód, usuwanie filtra, historię przeglądarki i pusty wynik; role miejsca oraz filtr męczeństwa zależą od FEATURE-017/015.
 
 **Dependencies**
 
@@ -440,6 +440,23 @@ Backend: ranking exact/alias/transliteration/typo i polskie formy; Frontend: bez
 **Infrastructure**
 
 Powtarzalny benchmark offline w CI lub release check; brak nowej usługi.
+
+**Zrealizowany przyrost (28 grudnia 2026)**
+
+Logika zakresów podświetlenia jest wydzielona do testowalnej funkcji bez
+zależności od React. Renderer wykorzystuje `createElement` z tekstowymi
+dziećmi; test SSR sprawdza oznaczenie trafienia oraz escapowanie tekstu
+wyglądającego jak HTML. E2E pustego wyniku potwierdza przykłady i korektę
+zapytania. Publiczna ścieżka wyszukiwania pozostaje deterministyczna i nie
+wywołuje NLP. Zachowano indeksy FTS/trigram z migracji 0010/0016/0018; nie
+zmieniano indeksów bez nowego pomiaru EXPLAIN.
+
+Lokalny przebieg 100 zapytań: top-5 0,95, MRR@10 0,95, nDCG@10 0,95,
+zero-results 0,00. Wszystkie pięć niezaliczonych przypadków oczekuje
+miękko usuniętego `sw-faustyna-kowalska`; aktywny duplikat
+`sw-faustyna-kowalska-1` o tej samej nazwie jest numerem jeden. Nie zmieniono
+versioned fixture, bo wymaga ono rozstrzygnięcia tożsamości rekordu. Ręczna
+ocena zapytań i regresja exact-name nadal wymagają domknięcia.
 
 **Dependencies**
 
@@ -575,6 +592,15 @@ Wspomnienie Wszystkich Wiernych Zmarłych przypadające 2 listopada. Migracja
 `0025` oraz seed utrzymują wpis w tych samych kalendarzach, z rangą `memorial`,
 fioletowym kolorem liturgicznym i jednym głównym wpisem po scaleniu kalendarzy
 w publicznym widoku dnia.
+
+**Zrealizowany przyrost (28 grudnia 2026)**
+
+Jawny zakres kalendarza jest częścią publicznego `CalendarCoverageSchema`:
+`coverage_status=fixed_only`, `fixed_only=true` i opis wyjaśniający, że reguły
+ruchome nie są rozwiązywane. Zakres nie jest przedstawiany jako procent
+wyliczony z liczby rekordów. Publiczny endpoint dnia obsługuje przypisania
+stałodatowe; nie wprowadzono silnika reguł. Test integracyjny potwierdza
+widoczność tylko aktywnych wspomnień i zwracanie metadanych pokrycia (**2/2**).
 
 ## FEATURE-011 — Budżety wydajności, paginacja i cache
 

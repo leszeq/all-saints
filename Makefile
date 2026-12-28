@@ -161,6 +161,7 @@ test-e2e: ## Run Playwright smoke tests against the local development stack
 	$(COMPOSE_DEV) up -d --wait db redis minio backend
 	$(COMPOSE_DEV) exec -T backend alembic upgrade head
 	@$(COMPOSE_DEV) run --rm -T -e SEED_DEMO_USERS=true -e DEMO_USER_PASSWORD="$(E2E_PASSWORD)" backend python -m src.infrastructure.db.seed
+	$(COMPOSE_DEV) exec -T backend python -m src.infrastructure.db.import_religious_orders data/religious-orders
 	cd apps/admin && npx playwright install chromium
 	@cd apps/admin && E2E_PASSWORD="$(E2E_PASSWORD)" npm run test:e2e
 

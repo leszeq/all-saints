@@ -24,7 +24,7 @@ from src.core.config import settings
 from src.core.security import is_strong_password, password_hasher
 from src.domain.geography import models as geography_models  # noqa: F401
 from src.domain.hagiography import embedding_model as embedding_models  # noqa: F401
-from src.domain.hagiography.models import StateOfLife
+from src.domain.hagiography.models import Occupation, StateOfLife
 from src.domain.identity.models import (
     Permission,
     Role,
@@ -69,6 +69,15 @@ STATES_OF_LIFE: list[tuple[str, str, str]] = [
     ("Wdowa / Wdowiec", "Widow / Widower", "Vidua"),
     ("Dziecko / Młodzieniec", "Child / Youth", "Puer / Iuvenis"),
     ("Nieznany", "Unknown", "Ignotus"),
+]
+
+# Reference choices only. Assignments to people require documented evidence and
+# are deliberately not inferred or populated by this seed.
+OCCUPATIONS: list[tuple[str, str]] = [
+    ("Lekarz", "Physician"),
+    ("Nauczyciel", "Teacher"),
+    ("Pisarz", "Writer"),
+    ("Misjonarz", "Missionary"),
 ]
 
 LITURGICAL_CALENDARS: list[tuple[str, str, str, str]] = [
@@ -372,6 +381,20 @@ async def seed_states_of_life(session: AsyncSession) -> None:
     logger.info(f"✓ Created {len(STATES_OF_LIFE)} states of life")
 
 
+async def seed_occupations(session: AsyncSession) -> None:
+    """Create starter occupation choices without asserting person assignments."""
+    logger.info("Seeding occupations...")
+    for name_pl, name_en in OCCUPATIONS:
+        result = await session.execute(select(Occupation).where(Occupation.name_pl == name_pl))
+        occupation = result.scalar_one_or_none()
+        if occupation is None:
+            session.add(Occupation(name_pl=name_pl, name_en=name_en))
+        else:
+            occupation.name_en = name_en
+    await session.flush()
+    logger.info(f"✓ Created {len(OCCUPATIONS)} occupations")
+
+
 async def seed_liturgical_calendars(session: AsyncSession) -> None:
     """Create reference liturgical calendars."""
     logger.info("Seeding liturgical calendars...")
@@ -582,6 +605,7 @@ async def run_seed() -> None:
             await seed_admin_user(session, role_map)
             await seed_demo_users(session, role_map)
             await seed_states_of_life(session)
+            await seed_occupations(session)
             await seed_liturgical_calendars(session)
             await seed_all_saints_observance(session)
             await seed_all_souls_observance(session)

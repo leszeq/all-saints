@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
+export type SearchHighlightRange = { start: number; end: number };
 
-type TextRange = { start: number; end: number };
 type NormalizedEntry = { start: number; end: number };
 
 function normalizeForSearch(value: string): string {
@@ -33,10 +32,10 @@ function normalizedIndex(value: string): {
   return { text, entries };
 }
 
-function mergeRanges(ranges: TextRange[]): TextRange[] {
+function mergeRanges(ranges: SearchHighlightRange[]): SearchHighlightRange[] {
   return ranges
     .sort((left, right) => left.start - right.start || left.end - right.end)
-    .reduce<TextRange[]>((merged, range) => {
+    .reduce<SearchHighlightRange[]>((merged, range) => {
       const previous = merged.at(-1);
       if (!previous || range.start > previous.end) {
         merged.push(range);
@@ -47,7 +46,11 @@ function mergeRanges(ranges: TextRange[]): TextRange[] {
     }, []);
 }
 
-function findRanges(value: string, query: string): TextRange[] {
+/** Return source-text offsets for normalized, accent-insensitive search terms. */
+export function findSearchHighlightRanges(
+  value: string,
+  query: string,
+): SearchHighlightRange[] {
   const terms = query
     .trim()
     .split(/\s+/)
@@ -56,7 +59,7 @@ function findRanges(value: string, query: string): TextRange[] {
   if (!terms.length) return [];
 
   const indexed = normalizedIndex(value);
-  const ranges: TextRange[] = [];
+  const ranges: SearchHighlightRange[] = [];
   for (const term of terms) {
     let searchStart = 0;
     while (searchStart < indexed.text.length) {
@@ -70,27 +73,4 @@ function findRanges(value: string, query: string): TextRange[] {
     }
   }
   return mergeRanges(ranges);
-}
-
-/** Render search matches as escaped React children, preserving the source text. */
-export function highlightSearchText(value: string, query: string): ReactNode {
-  const ranges = findRanges(value, query);
-  if (!ranges.length) return value;
-
-  const children: ReactNode[] = [];
-  let cursor = 0;
-  ranges.forEach((range) => {
-    if (range.start > cursor) children.push(value.slice(cursor, range.start));
-    children.push(
-      <mark
-        key={`${range.start}-${range.end}`}
-        className="rounded-sm bg-gold-200 px-0.5 text-inherit"
-      >
-        {value.slice(range.start, range.end)}
-      </mark>,
-    );
-    cursor = range.end;
-  });
-  if (cursor < value.length) children.push(value.slice(cursor));
-  return children;
 }

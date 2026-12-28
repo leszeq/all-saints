@@ -15,6 +15,7 @@ from src.domain.geography.models import Country, ReligiousOrder
 from src.domain.hagiography.models import (
     Gender,
     Occupation,
+    Patronage,
     Person,
     PersonOccupation,
     PersonOrder,
@@ -608,6 +609,12 @@ async def test_public_catalogue_relational_filters_and_facets_exclude_drafts(
             PersonOrder(person_id=order_only.id, order_id=order.id),
             PersonOrder(person_id=draft.id, order_id=order.id),
             PersonOccupation(person_id=matching.id, occupation_id=occupation.id),
+            Patronage(
+                person_id=matching.id,
+                patronage_type="healthcare",
+                name_pl="Opieka nad chorymi",
+                is_official=True,
+            ),
         ]
     )
     await db_session.commit()
@@ -626,6 +633,14 @@ async def test_public_catalogue_relational_filters_and_facets_exclude_drafts(
     assert filtered.status_code == 200
     assert filtered.json()["total"] == 1
     assert filtered.json()["items"][0]["slug"] == matching.slug
+
+    patronage_and_occupation = await async_client.get(
+        "/api/v1/persons",
+        params={"patronage": "health", "occupation_id": str(occupation.id)},
+    )
+    assert patronage_and_occupation.status_code == 200
+    assert patronage_and_occupation.json()["total"] == 1
+    assert patronage_and_occupation.json()["items"][0]["slug"] == matching.slug
 
     one_facet_or = await async_client.get(
         "/api/v1/persons",

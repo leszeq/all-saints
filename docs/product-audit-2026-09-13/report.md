@@ -820,3 +820,89 @@ Postęp checklisty wzrósł do **224 z 324 kryteriów (69,1%)**. To nieważony w
 W FEATURE-007 domknięto widok katalogu: selektory krajów mają precyzyjne etykiety, mobilny drawer obejmuje te same filtry, pojedynczy chip usuwa wyłącznie wybrane kryterium, a pozostały stan zachowuje się w URL i historii przeglądarki. Niepoprawny numer strony jest sprowadzany do pierwszej strony. Testy helpera URL potwierdzają serializację, normalizację wartości, reset i odrzucenie niepoprawnej paginacji. Pozostaje kryterium E2E dla kombinacji dominikanie+okres, patronat+zawód i pustego wyniku; zależne role miejsc i filtr męczeństwa pozostają poza tym przyrostem.
 
 Weryfikacja: web unit **16/16**, TypeScript i ESLint zmienionych plików przeszły. Pełnego zestawu E2E dla kombinacji faset nie uruchamiano.
+
+# 40. Formalny postęp audytu — 28 grudnia 2026, aktualizacja
+
+Postęp checklisty wzrósł do **225 z 324 kryteriów (69,4%)**. To nieważony wskaźnik `[x]` w 16 epikach backlogu.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 18 / 18 | 100,0% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 40 / 40 | 100,0% |
+| FEATURE-006 | 24 / 24 | 100,0% |
+| FEATURE-009 | 17 / 18 | 94,4% |
+| FEATURE-007 | 17 / 18 | 94,4% |
+| FEATURE-008 | 13 / 19 | 68,4% |
+| FEATURE-010 | 15 / 17 | 88,2% |
+| FEATURE-012 | 15 / 20 | 75,0% |
+| FEATURE-013 | 14 / 17 | 82,4% |
+| FEATURE-025 | 0 / 18 | 0,0% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **225 / 324** | **69,4%** |
+
+W FEATURE-007 dodano dwa scenariusze Playwright: zakon dominikański z okresem historycznym i zachowaniem historii przeglądarki oraz przecięcie patronatu z zawodem wraz z usunięciem jednego filtra i kontrolą pustego wyniku. Setup lokalny i CI ładuje idempotentnie referencyjne zakony oraz początkowe słowniki zawodów. Seed dodaje wyłącznie etykiety zawodów, bez przypisywania ich osobom. Lokalna baza nie ma obecnie żadnych relacji `person_occupations`; dlatego browserowy count dla poprawnej fasety zawodu porównuje UI z API, a pozytywne przecięcie patronatu i zawodu weryfikuje test integracyjny na izolowanych danych. Pozostaje zależne od FEATURE-015/017 kryterium modelu ról miejsca i męczeństwa.
+
+Weryfikacja: Playwright FEATURE-007 **2/2**, backendowy test relacji **1/1**, Ruff backendu, TypeScript i ESLint admina przeszły.
+
+# 41. Formalny postęp audytu — 28 grudnia 2026, aktualizacja
+
+Postęp checklisty wzrósł do **229 z 324 kryteriów (70,7%)**. To nieważony wskaźnik `[x]` w 16 epikach backlogu.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 18 / 18 | 100,0% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 40 / 40 | 100,0% |
+| FEATURE-006 | 24 / 24 | 100,0% |
+| FEATURE-009 | 17 / 18 | 94,4% |
+| FEATURE-007 | 17 / 18 | 94,4% |
+| FEATURE-008 | 17 / 19 | 89,5% |
+| FEATURE-010 | 15 / 17 | 88,2% |
+| FEATURE-012 | 15 / 20 | 75,0% |
+| FEATURE-013 | 14 / 17 | 82,4% |
+| FEATURE-025 | 0 / 18 | 0,0% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **229 / 324** | **70,7%** |
+
+W FEATURE-007 katalog dostał komplet trzech scenariuszy E2E: dominikanie z okresem i historią przeglądarki; patronat z zawodem z usunięciem pojedynczego filtra; oraz pusty wynik wraz z linkami korekty. Pozytywne przecięcie patronatu i zawodu ma też osobny test integracyjny na izolowanych danych. Pozostaje zależne od FEATURE-015/017 kryterium modelu ról miejsca i męczeństwa.
+
+W FEATURE-008 dodano bezpieczne testy podświetlania, w tym SSR z tekstem przypominającym HTML, oraz E2E pustego wyszukiwania. Publiczna ścieżka wyszukiwania używa deterministycznego SQL i nie generuje odpowiedzi NLP. Zachowane są indeksy FTS/trigram; nie wprowadzono zmian indeksów. Lokalny benchmark 100 zapytań osiągnął top-5 **0,95**, MRR@10 **0,95**, nDCG@10 **0,95** i zero-results **0,00**. Wszystkie pięć pominięć to przypadki Faustyny Kowalskiej, gdzie fixture wskazuje miękko usunięty `sw-faustyna-kowalska`, a aktywny duplikat `sw-faustyna-kowalska-1` znajduje się na pierwszym miejscu. Nie zmieniono fixture bez rozstrzygnięcia kanonicznej tożsamości profilu. Nadal otwarte są ręczna ocena query setu oraz brak regresji exact-name.
+
+Weryfikacja tej iteracji: E2E FEATURE-007 **3/3**, frontendowe testy podświetlenia **6/6**, pełny zestaw web **22/22**, backendowy test przecięcia relacji **1/1**. TypeScript web/admin, ESLint zmienionych plików oraz Ruff backendu przeszły.
+
+# 42. Formalny postęp audytu — 28 grudnia 2026, aktualizacja
+
+Postęp checklisty wzrósł do **231 z 324 kryteriów (71,3%)**. To nieważony wskaźnik `[x]` w 16 epikach backlogu.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 18 / 18 | 100,0% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 40 / 40 | 100,0% |
+| FEATURE-006 | 24 / 24 | 100,0% |
+| FEATURE-009 | 17 / 18 | 94,4% |
+| FEATURE-007 | 17 / 18 | 94,4% |
+| FEATURE-008 | 17 / 19 | 89,5% |
+| FEATURE-010 | 17 / 17 | 100,0% |
+| FEATURE-012 | 15 / 20 | 75,0% |
+| FEATURE-013 | 14 / 17 | 82,4% |
+| FEATURE-025 | 0 / 18 | 0,0% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **231 / 324** | **71,3%** |
+
+W FEATURE-010 potwierdzono jawny zakres publicznego kalendarza: stałe wpisy są opisane jako `fixed_only`, bez mylącego procentu kompletności, a reguły ruchome nie są rozwiązywane. Istniejący test integracyjny wspomnień przechodzi **2/2**.
+
+Weryfikacja całości: web **22/22**, integracja FEATURE-010 **2/2**, E2E FEATURE-007 **3/3**, integracja faset **1/1**, TypeScript i lint web, TypeScript i lint admina oraz Ruff backendu przeszły.

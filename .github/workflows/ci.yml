@@ -152,6 +152,11 @@ jobs:
             -e DEMO_USER_PASSWORD="$E2E_PASSWORD" \
             backend python -m src.infrastructure.db.seed
 
+      - name: Seed E2E order facets
+        run: >-
+          docker compose -f infrastructure/docker/docker-compose.yml exec -T backend
+          python -m src.infrastructure.db.import_religious_orders data/religious-orders
+
       - name: Run accessibility smoke tests
         working-directory: apps/admin
         run: npm run test:e2e:a11y
