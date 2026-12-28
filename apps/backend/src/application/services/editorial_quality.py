@@ -16,6 +16,7 @@ from src.application.editorial_models import (
     EditorialCompletenessCriterionSchema,
     EditorialDuplicatePersonSchema,
     EditorialIssueSchema,
+    EditorialIssueSeverity,
     EditorialPriority,
     EditorialQualityRecordSchema,
     EditorialQueueItemSchema,
@@ -43,6 +44,8 @@ _MEDIA_CRITERION_KEYS = frozenset({"image", "image_license"})
 
 class EditorialQualityPolicy:
     """Build consistent quality metrics and response records for a person."""
+
+    RULE_VERSION = "editorial-quality.v1"
 
     # Kept as a compatibility alias for callers that used the quality policy
     # as the source of publication blocker codes.
@@ -157,8 +160,28 @@ class EditorialQualityPolicy:
             return EditorialPriority.HIGH
         return EditorialPriority.NORMAL
 
-    @staticmethod
+    @classmethod
+    def _issue(
+        cls,
+        *,
+        code: str,
+        label: str,
+        field: str,
+        evidence: str,
+        severity: EditorialIssueSeverity,
+    ) -> EditorialIssueSchema:
+        return EditorialIssueSchema(
+            code=code,
+            label=label,
+            rule_version=cls.RULE_VERSION,
+            field=field,
+            evidence=evidence,
+            severity=severity,
+        )
+
+    @classmethod
     def issues(
+        cls,
         person: Person,
         *,
         source_count: int,
@@ -168,57 +191,71 @@ class EditorialQualityPolicy:
         issues: list[EditorialIssueSchema] = []
         if not person.biography_pl or not person.biography_pl.strip():
             issues.append(
-                EditorialIssueSchema(
+                cls._issue(
                     code="missing_biography",
                     label="Brak biogramu",
+                    field="biography_pl",
+                    evidence="Pole biogramu jest puste lub zawiera wyłącznie białe znaki.",
                     severity="critical",
                 )
             )
         if not person.summary_pl or not person.summary_pl.strip():
             issues.append(
-                EditorialIssueSchema(
+                cls._issue(
                     code="missing_summary",
                     label="Brak streszczenia",
+                    field="summary_pl",
+                    evidence="Pole streszczenia jest puste lub zawiera wyłącznie białe znaki.",
                     severity="critical",
                 )
             )
         if source_count == 0:
             issues.append(
-                EditorialIssueSchema(
+                cls._issue(
                     code="missing_sources",
                     label="Brak przypisanych źródeł",
+                    field="person_sources",
+                    evidence="Brak aktywnych przypisań do istniejących źródeł.",
                     severity="warning",
                 )
             )
         if image_count == 0:
             issues.append(
-                EditorialIssueSchema(
+                cls._issue(
                     code="missing_image",
                     label="Brak obrazu",
+                    field="images",
+                    evidence="Profil nie ma aktywnego obrazu.",
                     severity="warning",
                 )
             )
         elif unknown_license_count > 0:
             issues.append(
-                EditorialIssueSchema(
+                cls._issue(
                     code="unknown_image_license",
                     label="Nieznana licencja obrazu",
+                    field="images[].license",
+                    evidence=f"{unknown_license_count} aktywnych obrazów ma nieznaną licencję.",
                     severity="critical",
                 )
             )
         if person.birth_year is None and person.death_year is None:
             issues.append(
-                EditorialIssueSchema(
+                cls._issue(
                     code="missing_dates",
                     label="Brak dat życia",
+                    field="birth_year|death_year",
+                    evidence="Nie podano ani roku urodzenia, ani roku śmierci.",
                     severity="warning",
                 )
             )
         if person.state_of_life_id is None:
             issues.append(
-                EditorialIssueSchema(
+                cls._issue(
                     code="missing_state_of_life",
                     label="Brak stanu życia",
+                    field="state_of_life_id",
+                    evidence="Profil nie ma przypisanego stanu życia.",
                     severity="warning",
                 )
             )

@@ -63,6 +63,11 @@ def test_quality_issues_describe_concrete_missing_data():
         "missing_dates",
         "missing_state_of_life",
     }
+    biography_issue = next(issue for issue in issues if issue.code == "missing_biography")
+    assert biography_issue.rule_version == EditorialQualityPolicy.RULE_VERSION
+    assert biography_issue.field == "biography_pl"
+    assert biography_issue.evidence == "Pole biogramu jest puste lub zawiera wyłącznie białe znaki."
+    assert biography_issue.severity == "critical"
 
 
 def test_completeness_score_has_a_transparent_100_point_breakdown():
@@ -145,7 +150,14 @@ def test_editorial_transition_error_exposes_typed_publication_blockers():
     assert detail["code"] == "publication_blocked"
     assert detail["details"] == detail["blockers"]
     assert detail["blockers"] == [
-        {"code": "missing_sources", "label": "Brak przypisanych źródeł", "severity": "warning"}
+        {
+            "code": "missing_sources",
+            "label": "Brak przypisanych źródeł",
+            "rule_version": "editorial-quality.v1",
+            "field": "person_sources",
+            "evidence": "Brak aktywnych przypisań do istniejących źródeł.",
+            "severity": "warning",
+        }
     ]
 
 

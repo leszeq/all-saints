@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -20,12 +21,18 @@ class EditorialPriority(StrEnum):
     NORMAL = "normal"
 
 
+EditorialIssueSeverity = Literal["critical", "warning"]
+
+
 class EditorialIssueSchema(BaseModel):
-    """One concrete data-quality issue attached to a queue record."""
+    """A deterministic issue with the rule, field, and evidence behind it."""
 
     code: str
     label: str
-    severity: str
+    rule_version: str = Field(min_length=1)
+    field: str = Field(min_length=1)
+    evidence: str = Field(min_length=1)
+    severity: EditorialIssueSeverity
 
 
 class EditorialCompletenessCriterionSchema(BaseModel):

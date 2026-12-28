@@ -618,6 +618,10 @@ export interface AdminDictionary {
       shownSeparator: string;
       shownSuffix: string;
       completenessNote: string;
+      issueDetails: {
+        fieldLabel: string;
+        ruleVersionLabel: string;
+      };
       openAttentionQueue: string;
       table: {
         record: string;

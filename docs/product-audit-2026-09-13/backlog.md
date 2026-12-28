@@ -874,7 +874,7 @@ Kompletność i stałe confidence mogą być odczytywane jako prawdziwość, a b
 **Backend**
 
 - [x] Rozwinąć EditorialQualityPolicy: osobno liczyć kompletność treści, przypisanych źródeł i mediów; wartości są pokryciem checklisty, nie oceną prawdziwości.
-- [ ] QualityIssueSchema z rule_version, field, evidence i severity.
+- [x] QualityIssueSchema z rule_version, field, evidence i severity; UI pozwala rozwinąć pole i uzasadnienie issue.
 - [ ] GET /quality/issues paginated, PATCH assignment/status.
 - [ ] nie mieszać rule score z AI probability.
 

@@ -1016,3 +1016,29 @@ Testy `test_editorial_reporting.py` i `test_editorial_service.py` przeszły **15
 | FEATURE-038 | 0 / 22 | 0,0% |
 | FEATURE-016 | 0 / 22 | 0,0% |
 | **Łącznie** | **240 / 324** | **74,1%** |
+
+# 48. Formalny postęp audytu — 28 grudnia 2026, kontrakt issue FEATURE-025
+
+Postęp checklisty wzrósł do **241 z 324 kryteriów (74,4%)**. FEATURE-025 osiąga **3/18 (16,7%)**. Problem jakości zawiera teraz `rule_version`, `field`, `evidence` i `severity`; wersja reguł ma wartość `editorial-quality.v1`. Raport jakości pozwala rozwinąć każdy problem, by zobaczyć pole i uzasadnienie. Blockery publikacji zwracają ten sam kontrakt.
+
+Testy `test_editorial_service.py`, `test_editorial_reporting.py` i `test_access_control_api.py` przeszły **22/22**. TypeScript, ESLint, mypy i Ruff zmienionych plików również przeszły.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 18 / 18 | 100,0% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 40 / 40 | 100,0% |
+| FEATURE-006 | 24 / 24 | 100,0% |
+| FEATURE-009 | 17 / 18 | 94,4% |
+| FEATURE-007 | 17 / 18 | 94,4% |
+| FEATURE-008 | 17 / 19 | 89,5% |
+| FEATURE-010 | 17 / 17 | 100,0% |
+| FEATURE-012 | 20 / 20 | 100,0% |
+| FEATURE-013 | 16 / 17 | 94,1% |
+| FEATURE-025 | 3 / 18 | 16,7% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **241 / 324** | **74,4%** |

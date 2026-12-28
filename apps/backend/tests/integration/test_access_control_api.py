@@ -465,7 +465,14 @@ async def test_editor_and_reviewer_complete_the_full_publication_flow(
     publication_blocked = approved_without_source.json()["detail"]
     assert publication_blocked["code"] == "publication_blocked"
     assert publication_blocked["blockers"] == publication_blocked["details"]
-    assert any(blocker["code"] == "missing_sources" for blocker in publication_blocked["blockers"])
+    missing_sources = next(
+        blocker
+        for blocker in publication_blocked["blockers"]
+        if blocker["code"] == "missing_sources"
+    )
+    assert missing_sources["rule_version"] == "editorial-quality.v1"
+    assert missing_sources["field"] == "person_sources"
+    assert missing_sources["evidence"] == "Brak aktywnych przypisań do istniejących źródeł."
     assert approved.status_code == 200
     assert approved.json()["status"] == "published"
     assert editor_published_edit.status_code == 403

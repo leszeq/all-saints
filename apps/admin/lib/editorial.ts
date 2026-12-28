@@ -4,7 +4,10 @@ export type EditorialPriority = "urgent" | "high" | "normal";
 export interface EditorialIssue {
   code: string;
   label: string;
-  severity: "critical" | "warning" | string;
+  rule_version: string;
+  field: string;
+  evidence: string;
+  severity: "critical" | "warning";
 }
 
 export interface EditorialAvatar {

@@ -356,9 +356,18 @@ function IssuesPanel({
                     <td className="max-w-[360px] px-4 py-4">
                       <div className="flex flex-wrap gap-1.5">
                         {record.issues.map((issue) => (
-                          <span key={issue.code} className={cn("rounded-md border px-2 py-1 text-[10px]", severityTone[issue.severity] ?? "border-border bg-muted text-muted-foreground")}>
-                            {getEditorialIssueLabel(issue.code, issue.label, domainCopy)}
-                          </span>
+                          <details key={issue.code} className="group relative">
+                            <summary className={cn("cursor-pointer list-none rounded-md border px-2 py-1 text-[10px]", severityTone[issue.severity] ?? "border-border bg-muted text-muted-foreground")}>
+                              {getEditorialIssueLabel(issue.code, issue.label, domainCopy)}
+                            </summary>
+                            <div className="absolute left-0 top-full z-10 mt-1 w-64 rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg">
+                              <p><strong>{copy.issues.issueDetails.fieldLabel}:</strong> <code>{issue.field}</code></p>
+                              <p className="mt-2 leading-5">{issue.evidence}</p>
+                              <p className="mt-2 text-[10px] text-muted-foreground">
+                                {copy.issues.issueDetails.ruleVersionLabel}: {issue.rule_version}
+                              </p>
+                            </div>
+                          </details>
                         ))}
                       </div>
                     </td>

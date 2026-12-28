@@ -614,6 +614,10 @@ const dictionary = {
       shownSeparator: "z",
       shownSuffix: "rekordów z problemami.",
       completenessNote: "Procenty pokazują obecność elementów checklisty, nie prawdziwość treści ani jakość merytoryczną źródeł.",
+      issueDetails: {
+        fieldLabel: "Pole",
+        ruleVersionLabel: "Wersja reguły",
+      },
       openAttentionQueue: "Otwórz kolejkę uwagi",
       table: {
         record: "Rekord",
