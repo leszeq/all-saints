@@ -157,6 +157,7 @@ async function mockRevisionApi(context: BrowserContext, state: RevisionApiState)
     }
     if (method === "GET" && path.endsWith(`/persons/admin/${personId}`)) return json(200, person);
     if (method === "GET" && path.endsWith(`/persons/${personId}/revisions/active`)) return json(200, revision);
+    if (method === "GET" && path.endsWith(`/persons/${personId}/revisions/history`)) return json(200, []);
     if (method === "GET" && path.endsWith(`/calendar/persons/${personId}/entries`)) {
       return json(200, [{
         id: "55555555-5555-4555-8555-555555555555",

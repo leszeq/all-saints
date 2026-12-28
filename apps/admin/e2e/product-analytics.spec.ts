@@ -38,7 +38,8 @@ test("funnel wyszukiwanie → profil → źródło emituje zdarzenia bez danych 
   const profileLink = page.locator('a[href^="/swieci/"]').first();
   await expect(profileLink).toBeVisible();
   await profileLink.click();
-  await expect(page).toHaveURL(/\/swieci\/[^/?#]+$/);
+  await expect.poll(() => new URL(page.url()).pathname).toMatch(/^\/swieci\/[^/]+$/);
+  expect(new URL(page.url()).searchParams.get("return_to")).toBe("/swieci?search=Jan");
   await expect.poll(() => events.filter((event) => event.event_name === "profile_opened").length).toBe(1);
 
   const sourceLink = page.locator("#bibliografia a[data-analytics-source-kind]").first();

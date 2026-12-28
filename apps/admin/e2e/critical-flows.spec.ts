@@ -293,7 +293,7 @@ test("profil prowadzi do dnia i zachowuje wybrany kalendarz", async ({ page, req
   await expect(page.getByRole("heading", { name: candidate.person.canonical_name, exact: true })).toBeVisible();
 });
 
-test("redaktor może przesłać obraz, a zapisany plik jest dostępny", async ({ request }) => {
+test("redaktor może przesłać obraz, a podgląd redakcyjny pozostaje prywatny", async ({ request }) => {
   const editorToken = await loginAs(request, accounts.editor);
   const png = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
@@ -315,6 +315,7 @@ test("redaktor może przesłać obraz, a zapisany plik jest dostępny", async ({
   const uploaded = (await uploadResponse.json()) as {
     url: string;
     thumbnail_url: string;
+    storage_key: string;
     mime_type: string;
     width_px: number;
     height_px: number;
@@ -326,9 +327,15 @@ test("redaktor może przesłać obraz, a zapisany plik jest dostępny", async ({
   });
 
   for (const imageUrl of [uploaded.url, uploaded.thumbnail_url]) {
-    const imageResponse = await request.get(imageUrl);
+    const privateImageUrl = imageUrl.replace("/images/files/", "/images/private-files/");
+    const imageResponse = await request.get(privateImageUrl, {
+      headers: authorization(editorToken),
+    });
     expect(imageResponse.status()).toBe(200);
     expect(imageResponse.headers()["content-type"]).toContain("image/webp");
     expect((await imageResponse.body()).byteLength).toBeGreaterThan(0);
+
+    const publicResponse = await request.get(imageUrl);
+    expect(publicResponse.status()).toBe(404);
   }
 });

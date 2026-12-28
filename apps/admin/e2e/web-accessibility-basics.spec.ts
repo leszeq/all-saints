@@ -12,7 +12,7 @@ test("publiczna strona ma skip link i jeden landmark main", async ({ page }) => 
 
   await expect(page.getByRole("main")).toHaveCount(1);
   await expect(page.locator("#main-content")).toHaveCount(1);
-  await expect(page.getByLabel("Szukaj świętego, patronatu lub atrybutu ikonograficznego")).toHaveAttribute(
+  await expect(page.getByLabel("Szukaj profilu po nazwie, patronacie lub treści biogramu")).toHaveAttribute(
     "id",
     "saints-search",
   );
@@ -63,7 +63,7 @@ test("publiczny katalog zachowuje układ przy 200 procentach zoomu", async ({ pa
 
   expect(widths.document).toBeLessThanOrEqual(widths.viewport + 1);
   expect(widths.body).toBeLessThanOrEqual(widths.viewport + 1);
-  await expect(page.getByLabel("Szukaj świętego, patronatu lub atrybutu ikonograficznego")).toBeVisible();
+  await expect(page.getByLabel("Szukaj profilu po nazwie, patronacie lub treści biogramu")).toBeVisible();
 });
 
 test("publiczna strona respektuje ograniczenie ruchu", async ({ page }) => {

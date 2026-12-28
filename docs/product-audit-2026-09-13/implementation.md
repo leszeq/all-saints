@@ -386,6 +386,15 @@ Bez nowego silnika wyszukiwania.
 
 Publiczny katalog i `/persons/facets` obsługują relacyjne filtry zakonu, zawodu i kraju/narodowości oraz zakresy lat. Predykaty relacji używają `EXISTS`, a wynik i fasety ograniczają się do opublikowanych profili. Dodano indeksy odwrotnego kierunku dla `person_orders.order_id` i `person_occupations.occupation_id`; złożone klucze główne relacji już indeksują `person_id` jako pierwszą kolumnę. Seed tworzy początkowe etykiety zawodów, lecz nie dopisuje relacji osoba–zawód bez potwierdzonych danych. Frontend używa URL jako stanu filtrów, udostępnia dokładne selektory krajów, mobilny drawer i linki do usuwania pojedynczych chipów; nawigacja i paginacja zachowują stan przez adres. Numer strony jest normalizowany do dodatniej liczby całkowitej, a reset usuwa stan katalogu. Test API obejmuje OR w typach osoby, AND między fasetami, pozytywne przecięcie patronatu z zawodem, counts bez draftów i brak dopasowania relacji wyłącznie na podstawie tekstu biografii. Testy E2E pokrywają zakon+okres, patronat+zawód, usuwanie filtra, historię przeglądarki i pusty wynik; role miejsca oraz filtr męczeństwa zależą od FEATURE-017/015.
 
+**Aktualizacja setupu E2E (28 grudnia 2026)**
+
+Importer startowego katalogu traktuje także miękko usunięty slug jako
+zarezerwowany, więc nie próbuje utworzyć drugiej osoby ani przywracać
+usuniętego rekordu. Datę wersji historii przekazuje jako natywny `datetime`.
+Test integracyjny wykonuje import dwukrotnie i potwierdza brak duplikatu
+oraz zachowanie `deleted_at`. Oficjalny setup `make test-e2e` przeszedł, a
+pełny zestaw Playwright zakończył się wynikiem **30/30**.
+
 **Dependencies**
 
 008 benchmark; 014/015/017 dla pełnego zestawu, obecne order/country dostępne wcześniej.

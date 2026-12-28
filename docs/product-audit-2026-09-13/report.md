@@ -906,3 +906,11 @@ Postęp checklisty wzrósł do **231 z 324 kryteriów (71,3%)**. To nieważony w
 W FEATURE-010 potwierdzono jawny zakres publicznego kalendarza: stałe wpisy są opisane jako `fixed_only`, bez mylącego procentu kompletności, a reguły ruchome nie są rozwiązywane. Istniejący test integracyjny wspomnień przechodzi **2/2**.
 
 Weryfikacja całości: web **22/22**, integracja FEATURE-010 **2/2**, E2E FEATURE-007 **3/3**, integracja faset **1/1**, TypeScript i lint web, TypeScript i lint admina oraz Ruff backendu przeszły.
+
+# 43. Formalny postęp audytu — 28 grudnia 2026, weryfikacja pełnego E2E
+
+Postęp checklisty pozostaje **231 z 324 kryteriów (71,3%)**; ta iteracja naprawiła setup i regresje testów, nie dodała nowych kryteriów audytu.
+
+Oficjalny `make test-e2e` wykonał migracje, ponownie zsynchronizował konta testowe i słowniki, a import katalogu wspólnot zakończył się bez kolizji z miękko usuniętą Faustyną. Pełny zestaw Playwright przeszedł **30/30**. Obejmuje to trzy kryteria testowe FEATURE-001, cykl publikacja→outbox→sitemap→usunięcie, nagłówki CSP Report-Only, wszystkie trzy scenariusze katalogu FEATURE-007 oraz upload prywatnego podglądu obrazu.
+
+Dodano regresję importera: soft-deleted slug pozostaje zarezerwowany, rekord nie jest odtwarzany, a wpis historii otrzymuje natywny timestamp. Test integracyjny importuje zestaw dwukrotnie i przechodzi **1/1**. Testy integracyjne `test_public_person_sources.py` przeszły **9/9**. W FEATURE-008 ręczna ocena MRR/nDCG i uzgodnienie kanonicznego sluga Faustyny Kowalskiej pozostają otwarte; wynik lokalnego benchmarku nadal interpretujemy jako rozjazd tożsamości fixture, nie jako podmieniony expected ID.

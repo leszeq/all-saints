@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from src.domain.geography.models import (
     OrderCharism,
@@ -85,17 +86,24 @@ def read_dataset(directory: Path) -> tuple[list[dict[str, str]], ...]:
     return people, orders, memberships
 
 
-async def import_dataset(directory: Path, *, dry_run: bool = False) -> ImportResult:
+async def import_dataset(
+    directory: Path,
+    *,
+    dry_run: bool = False,
+    engine: AsyncEngine | None = None,
+) -> ImportResult:
     """Import people, communities, and their relations in one transaction."""
     people, orders, memberships = read_dataset(directory)
     result = ImportResult()
-    connection = await get_engine().connect()
+    connection = await (engine or get_engine()).connect()
     transaction = await connection.begin()
     try:
         for row in people:
             existing_id = (
                 await connection.execute(
-                    text("SELECT id FROM persons WHERE slug = :slug AND deleted_at IS NULL"),
+                    # A soft-deleted slug stays reserved. Never recreate or
+                    # silently restore a person during a reference-data import.
+                    text("SELECT id FROM persons WHERE slug = :slug"),
                     row,
                 )
             ).scalar_one_or_none()
@@ -163,7 +171,7 @@ async def import_dataset(directory: Path, *, dry_run: bool = False) -> ImportRes
                     "id": uuid.uuid4(),
                     "person_id": person_id,
                     "snapshot": json.dumps(snapshot, ensure_ascii=False),
-                    "changed_at": datetime.now(UTC).isoformat(),
+                    "changed_at": datetime.now(UTC),
                     "change_summary": "Import danych wspólnot zakonnych",
                 },
             )
@@ -174,7 +182,11 @@ async def import_dataset(directory: Path, *, dry_run: bool = False) -> ImportRes
             if row["founder_slug"]:
                 founder_id = (
                     await connection.execute(
-                        text("SELECT id FROM persons WHERE slug = :founder_slug"), row
+                        text(
+                            "SELECT id FROM persons "
+                            "WHERE slug = :founder_slug AND deleted_at IS NULL"
+                        ),
+                        row,
                     )
                 ).scalar_one_or_none()
             values = {
