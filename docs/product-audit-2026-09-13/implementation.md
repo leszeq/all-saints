@@ -752,6 +752,14 @@ Backend: bez nowych testów dla CSS; Frontend: axe lub równoważny check, kontr
 
 Brak nowych usług; automatyczny accessibility smoke w CI.
 
+**Weryfikacja (28 grudnia 2026)**
+
+W przyroście nie zmieniono endpointów, kontraktu ani schematu bazy i nie dodano
+usług. Kontrakt błędu walidacji oraz ścieżki pól potwierdza test backendowy
+`test_error_contract.py` (**4/4**); pełny E2E (**30/30**) obejmuje formularz,
+obsługę klawiaturą, mobilny drawer, zoom 200% i ograniczenie ruchu. Testy CSS
+pozostają po stronie frontendowej.
+
 **Dependencies**
 
 009 i 007 dla docelowego układu, proste label/focus niezależne.
@@ -784,12 +792,12 @@ Techniczna: **4/10 (średnia)**; dane: **2/10**; utrzymanie: **4/10**. Są to ko
 
 - [ ] Baseline 4 tygodnie.
 - [x] zdarzenia udokumentowane.
-- [ ] North Star rozróżnia proxy i potwierdzony sukces.
-- [ ] dane prywatne nie są wymagane do statystyk.
+- [x] North Star rozróżnia behawioralne proxy od samooceny czytelnika „pomogło”; panel jawnie nie nazywa samooceny obiektywnym potwierdzeniem rozwiązania zadania.
+- [x] dane prywatne nie są wymagane do statystyk — API przyjmuje allowlistę, odrzuca query/PII i zwraca agregat bez identyfikatorów sesji.
 
 **Backend — endpointy, serwisy, schemas, permissions**
 
-Event ingestion (własny POST /events lub wybrany produkt) z allowlist schema, anon session_id, event/query class; nie zbierać domyślnie raw text i PII; agregaty search success i zero-results. Collector przyjmuje wyłącznie kontrakt allowlist, a endpoint rebuild tworzy dzienne agregaty wyników pustych i niepustych.
+Event ingestion (własny POST /events lub wybrany produkt) z allowlist schema, anon session_id, event/query class; nie zbierać domyślnie raw text i PII; agregaty search success i zero-results. Collector przyjmuje wyłącznie kontrakt allowlist, a endpoint rebuild tworzy dzienne agregaty wyników pustych i niepustych. Odpowiedź agregatów rozdziela behawioralne wyniki niepuste od liczby unikalnych sesji z feedbackiem `helpful`; drugi wskaźnik liczy zahaszowane sesje po stronie backendu i nie ujawnia ich identyfikatorów.
 
 **Database — tabele, relacje, indeksy, migracje**
 
@@ -797,11 +805,11 @@ Jeśli własny collector: ProductEvent z datą/typem/małym payload i retencją,
 
 **Frontend — strony, komponenty, stan, integracja API**
 
-Instrumentacja search submitted/results/opened, filters, source click, relation, feedback; session state ograniczony i opisany; panel baseline dla PM. Portal emituje cały opisany zestaw zdarzeń, a panel `/dashboard/analytics` pokazuje 28-dniowy baseline z agregatów.
+Instrumentacja search submitted/results/opened, filters, source click, relation, feedback; session state ograniczony i opisany; panel baseline dla PM. Portal emituje cały opisany zestaw zdarzeń, a panel `/dashboard/analytics` pokazuje 28-dniowy baseline z agregatów. Karty „Wynik niepusty (proxy)” i „Sesje z opinią «pomogło»” pozostają osobne, a opis drugiej zaznacza, że jest to samoocena.
 
 **Tests — backend, frontend, E2E**
 
-Backend: walidacja eventów, redakcja i retencja; Frontend: jeden event na działanie, bez duplikacji hydration; E2E: ścieżka search→profile→source składa się w poprawny funnel. Testy obejmują agregację wyników pustych/niepustych oraz pełny funnel.
+Backend: walidacja eventów, redakcja i retencja; Frontend: jeden event na działanie, bez duplikacji hydration; E2E: ścieżka search→profile→source składa się w poprawny funnel. Testy obejmują agregację wyników pustych/niepustych, deduplikację sesji z pozytywnym feedbackiem w całym zakresie i pełny funnel.
 
 **Infrastructure**
 
@@ -814,6 +822,10 @@ Lekki collector/analytics; limit kosztu i dostęp do agregatów, nie szerokich s
 **Risk**
 
 Proxy może nagradzać długi czas zagubienia; walidacja w badaniach.
+
+**Weryfikacja FEATURE-013 — 28 grudnia 2026**
+
+API zwraca `helpful_feedback_sessions` jako liczbę unikalnych sesji z oceną `helpful` w wybranym zakresie. Obliczenie korzysta wyłącznie z zahaszowanych identyfikatorów i nie zwraca ich w odpowiedzi. Dashboard osobno pokazuje niepuste wyszukanie jako proxy oraz deklarację „pomogło” jako samoocenę. Testy backendu `test_analytics_contract.py` i `test_analytics_api.py` przeszły **9/9**; TypeScript i ESLint zmienionych plików admina przeszły. Czterotygodniowy baseline produkcyjny pozostaje otwarty do zebrania rzeczywistych danych.
 
 ## FEATURE-014 — Słowniki patronatów, ikonografii i zawodów
 

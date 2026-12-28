@@ -454,14 +454,15 @@ const dictionary = {
     metrics: {
       searches: { label: "Wyszukiwania", detail: "Wysłane zapytania i filtry" },
       results: { label: "Wyniki", detail: "Wyświetlone strony wyników" },
-      success: { label: "Wynik niepusty", detail: "Wyniki z co najmniej jednym rekordem" },
+      success: { label: "Wynik niepusty (proxy)", detail: "Co najmniej jeden rekord; to wskaźnik zachowania, nie potwierdzenie sukcesu" },
       zeroResults: { label: "Puste wyniki", detail: "Wyszukiwania bez dopasowań" },
       profiles: { label: "Otwarcia profili", detail: "Przejścia z katalogu do profilu" },
       sources: { label: "Otwarcia źródeł", detail: "Kliknięcia zewnętrznych źródeł" },
       feedback: { label: "Oceny pomocności", detail: "Dobrowolne oceny profili" },
+      helpfulFeedback: { label: "Sesje z opinią „pomogło”", detail: "Samoocena czytelnika; nie jest obiektywnym dowodem rozwiązania zadania" },
     },
     funnelTitle: "Lejek dzienny",
-    funnelDescription: "Proxy sukcesu: wynik niepusty, otwarcie profilu i źródła. To nie jest potwierdzenie merytorycznego sukcesu.",
+    funnelDescription: "Proxy behawioralne i deklarowana pomocność są raportowane osobno. Samoocena czytelnika nie jest obiektywnym potwierdzeniem rozwiązania zadania.",
     table: {
       day: "Dzień",
       searches: "Wyszukiwania",

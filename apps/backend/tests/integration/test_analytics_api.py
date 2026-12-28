@@ -11,7 +11,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.domain.analytics.models import ProductEvent, ProductEventDailyAggregate
-from src.presentation.api.v1.analytics.router import rebuild_product_event_aggregates
+from src.presentation.api.v1.analytics.router import (
+    list_product_event_aggregates,
+    rebuild_product_event_aggregates,
+)
 
 
 @pytest.mark.asyncio
@@ -85,19 +88,49 @@ async def test_aggregate_rebuild_exposes_only_daily_funnel_dimensions(
                 session_id_hash="hashed-b",
                 properties={},
             ),
+            ProductEvent(
+                created_at=created_at,
+                event_name="feedback_submitted",
+                query_class=None,
+                session_id_hash="hashed-helpful-a",
+                properties={"feedback": "helpful"},
+            ),
+            ProductEvent(
+                created_at=datetime(2026, 10, 27, 12, tzinfo=UTC),
+                event_name="feedback_submitted",
+                query_class=None,
+                session_id_hash="hashed-helpful-a",
+                properties={"feedback": "helpful"},
+            ),
+            ProductEvent(
+                created_at=datetime(2026, 10, 27, 13, tzinfo=UTC),
+                event_name="feedback_submitted",
+                query_class=None,
+                session_id_hash="hashed-helpful-b",
+                properties={"feedback": "helpful"},
+            ),
+            ProductEvent(
+                created_at=datetime(2026, 10, 27, 14, tzinfo=UTC),
+                event_name="feedback_submitted",
+                query_class=None,
+                session_id_hash="hashed-not-helpful",
+                properties={"feedback": "not_helpful"},
+            ),
         ]
     )
     await db_session.flush()
 
     response = await rebuild_product_event_aggregates(
         start_date=date(2026, 10, 26),
-        end_date=date(2026, 10, 26),
+        end_date=date(2026, 10, 27),
         db=db_session,
         _user=object(),  # type: ignore[arg-type]
     )
     await db_session.flush()
 
     assert response.start_date == date(2026, 10, 26)
+    assert response.end_date == date(2026, 10, 27)
+    assert response.helpful_feedback_sessions == 2
     results = next(item for item in response.items if item.event_name.value == "search_results")
     assert results.event_count == 2
     assert results.zero_results_count == 1
@@ -105,7 +138,15 @@ async def test_aggregate_rebuild_exposes_only_daily_funnel_dimensions(
     assert results.unique_sessions == 2
     assert results.result_count_sum == 2
     persisted = (await db_session.execute(select(ProductEventDailyAggregate))).scalars().all()
-    assert len(persisted) == 2
+    assert len(persisted) == 4
+    read_response = await list_product_event_aggregates(
+        start_date=date(2026, 10, 26),
+        end_date=date(2026, 10, 27),
+        db=db_session,
+        _user=object(),  # type: ignore[arg-type]
+    )
+    assert read_response.helpful_feedback_sessions == 2
+    assert "hashed-helpful-a" not in read_response.model_dump_json()
 
 
 @pytest.mark.asyncio

@@ -32,5 +32,6 @@ export interface ProductEventAggregatesResponse {
   start_date: string;
   end_date: string;
   generated_at: string;
+  helpful_feedback_sessions: number;
   items: ProductEventAggregate[];
 }

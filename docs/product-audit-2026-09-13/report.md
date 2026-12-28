@@ -914,3 +914,53 @@ Postęp checklisty pozostaje **231 z 324 kryteriów (71,3%)**; ta iteracja napra
 Oficjalny `make test-e2e` wykonał migracje, ponownie zsynchronizował konta testowe i słowniki, a import katalogu wspólnot zakończył się bez kolizji z miękko usuniętą Faustyną. Pełny zestaw Playwright przeszedł **30/30**. Obejmuje to trzy kryteria testowe FEATURE-001, cykl publikacja→outbox→sitemap→usunięcie, nagłówki CSP Report-Only, wszystkie trzy scenariusze katalogu FEATURE-007 oraz upload prywatnego podglądu obrazu.
 
 Dodano regresję importera: soft-deleted slug pozostaje zarezerwowany, rekord nie jest odtwarzany, a wpis historii otrzymuje natywny timestamp. Test integracyjny importuje zestaw dwukrotnie i przechodzi **1/1**. Testy integracyjne `test_public_person_sources.py` przeszły **9/9**. W FEATURE-008 ręczna ocena MRR/nDCG i uzgodnienie kanonicznego sluga Faustyny Kowalskiej pozostają otwarte; wynik lokalnego benchmarku nadal interpretujemy jako rozjazd tożsamości fixture, nie jako podmieniony expected ID.
+
+# 44. Formalny postęp audytu — 28 grudnia 2026, aktualizacja FEATURE-012
+
+Postęp checklisty wzrósł do **236 z 324 kryteriów (72,8%)**. FEATURE-012 ma teraz **20/20 (100%)**: potwierdzono brak zmian endpointów, DB i usług oraz zachowanie semantycznego kontraktu walidacji. Test `test_error_contract.py` przeszedł **4/4**, a pełny E2E pozostaje **30/30**.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 18 / 18 | 100,0% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 40 / 40 | 100,0% |
+| FEATURE-006 | 24 / 24 | 100,0% |
+| FEATURE-009 | 17 / 18 | 94,4% |
+| FEATURE-007 | 17 / 18 | 94,4% |
+| FEATURE-008 | 17 / 19 | 89,5% |
+| FEATURE-010 | 17 / 17 | 100,0% |
+| FEATURE-012 | 20 / 20 | 100,0% |
+| FEATURE-013 | 14 / 17 | 82,4% |
+| FEATURE-025 | 0 / 18 | 0,0% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **236 / 324** | **72,8%** |
+
+# 45. Formalny postęp audytu — 28 grudnia 2026, aktualizacja FEATURE-013
+
+Postęp checklisty wzrósł do **238 z 324 kryteriów (73,5%)**. FEATURE-013 osiąga **16/17 (94,1%)**. Dashboard i API oddzielają liczbę niepustych wyszukiwań (proxy behawioralne) od liczby unikalnych sesji, które zgłosiły „pomogło” (samoocena czytelnika). Panel opisuje wprost, że opinia nie stanowi obiektywnego dowodu rozwiązania zadania. API zwraca wyłącznie licznik, bez zahaszowanych identyfikatorów sesji; dotychczasowy allowlist nadal odrzuca query i dodatkowe pola.
+
+Testy backendu `test_analytics_contract.py` i `test_analytics_api.py` przeszły **9/9**, w tym deduplikację pozytywnej opinii w zakresie wielu dni i brak wycieku wartości sesji w odpowiedzi agregatów. TypeScript oraz ESLint zmienionych plików panelu admina przeszły. Jedynym otwartym kryterium FEATURE-013 pozostaje zebranie **rzeczywistego czterotygodniowego baseline’u produkcyjnego**; lokalne testy nie zastępują danych użytkowników.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 18 / 18 | 100,0% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 40 / 40 | 100,0% |
+| FEATURE-006 | 24 / 24 | 100,0% |
+| FEATURE-009 | 17 / 18 | 94,4% |
+| FEATURE-007 | 17 / 18 | 94,4% |
+| FEATURE-008 | 17 / 19 | 89,5% |
+| FEATURE-010 | 17 / 17 | 100,0% |
+| FEATURE-012 | 20 / 20 | 100,0% |
+| FEATURE-013 | 16 / 17 | 94,1% |
+| FEATURE-025 | 0 / 18 | 0,0% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **238 / 324** | **73,5%** |

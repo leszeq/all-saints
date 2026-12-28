@@ -475,6 +475,7 @@ export interface AdminDictionary {
       profiles: { label: string; detail: string };
       sources: { label: string; detail: string };
       feedback: { label: string; detail: string };
+      helpfulFeedback: { label: string; detail: string };
     };
     funnelTitle: string;
     funnelDescription: string;

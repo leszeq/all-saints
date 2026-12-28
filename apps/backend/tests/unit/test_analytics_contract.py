@@ -13,6 +13,7 @@ from src.main import app
 from src.presentation.api.v1.analytics.router import (
     ProductEventCreateSchema,
     _aggregate_events,
+    _count_helpful_feedback_sessions,
     hash_session_id,
 )
 
@@ -87,3 +88,34 @@ def test_daily_aggregation_counts_non_empty_and_zero_search_results() -> None:
     assert results.result_count_sum == 3
     assert results.zero_results_count == 1
     assert results.search_success_count == 1
+
+
+def test_helpful_feedback_counts_distinct_sessions_without_exposing_session_values() -> None:
+    events = [
+        ProductEvent(
+            created_at=datetime(2026, 10, 26, 12, tzinfo=UTC),
+            event_name="feedback_submitted",
+            session_id_hash="hashed-session-a",
+            properties={"feedback": "helpful"},
+        ),
+        ProductEvent(
+            created_at=datetime(2026, 10, 27, 12, tzinfo=UTC),
+            event_name="feedback_submitted",
+            session_id_hash="hashed-session-a",
+            properties={"feedback": "helpful"},
+        ),
+        ProductEvent(
+            created_at=datetime(2026, 10, 27, 13, tzinfo=UTC),
+            event_name="feedback_submitted",
+            session_id_hash="hashed-session-b",
+            properties={"feedback": "not_helpful"},
+        ),
+        ProductEvent(
+            created_at=datetime(2026, 10, 27, 14, tzinfo=UTC),
+            event_name="feedback_submitted",
+            session_id_hash="hashed-session-c",
+            properties={"feedback": "helpful"},
+        ),
+    ]
+
+    assert _count_helpful_feedback_sessions(events) == 2

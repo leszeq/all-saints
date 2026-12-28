@@ -744,12 +744,12 @@ Filtry i hero opóźniają dostęp do treści; część pól ma tylko tekst obok
 
 **Backend**
 
-- [ ] Bez nowych endpointów.
-- [ ] zachować semantyczne błędy walidacji i nazwy pól.
+- [x] Bez nowych endpointów.
+- [x] zachować semantyczne błędy walidacji i nazwy pól.
 
 **Database**
 
-- [ ] Bez zmian DB.
+- [x] Bez zmian DB.
 
 **Frontend**
 
@@ -763,13 +763,13 @@ Filtry i hero opóźniają dostęp do treści; część pól ma tylko tekst obok
 
 **Tests**
 
-- [ ] Backend: bez nowych testów dla CSS.
+- [x] Backend: bez nowych testów dla CSS.
 - [x] Frontend: axe lub równoważny check, kontrast i semantyka etykiet.
 - [x] E2E: keyboard-only i 390 px, 200% zoom, czytnik ekranu dla formularza i listy.
 
 **Infrastructure**
 
-- [ ] Brak nowych usług.
+- [x] Brak nowych usług.
 - [x] automatyczny accessibility smoke w CI.
 
 **Definition of Done**
@@ -840,8 +840,8 @@ Brak danych o sukcesie wyszukiwania, zero-results i korzystaniu ze źródeł.
 
 - [ ] Baseline 4 tygodnie.
 - [x] zdarzenia udokumentowane.
-- [ ] North Star rozróżnia proxy i potwierdzony sukces.
-- [ ] dane prywatne nie są wymagane do statystyk.
+- [x] North Star pokazuje osobno behawioralne proxy i deklarację czytelnika „pomogło”; samoocena nie jest prezentowana jako obiektywny dowód sukcesu.
+- [x] dane prywatne nie są wymagane do statystyk — agregaty używają wyłącznie klas zdarzeń i zahaszowanych sesji, bez zapytań, PII ani wolnego tekstu.
 
 **Dependencies**
 

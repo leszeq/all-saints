@@ -84,6 +84,7 @@ class ProductEventAggregatesResponseSchema(BaseModel):
     start_date: date
     end_date: date
     generated_at: datetime
+    helpful_feedback_sessions: int = 0
     items: list[ProductEventAggregateSchema]
 
 
@@ -156,12 +157,27 @@ def _aggregate_response(
     start_date: date,
     end_date: date,
     items: list[ProductEventAggregateSchema],
+    helpful_feedback_sessions: int = 0,
 ) -> ProductEventAggregatesResponseSchema:
     return ProductEventAggregatesResponseSchema(
         start_date=start_date,
         end_date=end_date,
         generated_at=max((item.generated_at for item in items), default=datetime.now(UTC)),
+        helpful_feedback_sessions=helpful_feedback_sessions,
         items=items,
+    )
+
+
+def _count_helpful_feedback_sessions(events: Sequence[ProductEvent]) -> int:
+    """Count distinct hashed sessions reporting helpful feedback in the selected range."""
+    return len(
+        {
+            event.session_id_hash
+            for event in events
+            if event.event_name == ProductEventName.FEEDBACK_SUBMITTED.value
+            and event.properties
+            and event.properties.get("feedback") == ProductFeedback.HELPFUL.value
+        }
     )
 
 
@@ -253,6 +269,7 @@ async def rebuild_product_event_aggregates(
         resolved_start,
         resolved_end,
         [_bucket_schema(bucket, generated_at) for bucket in buckets],
+        helpful_feedback_sessions=_count_helpful_feedback_sessions(events),
     )
 
 
@@ -285,8 +302,28 @@ async def list_product_event_aggregates(
             )
         ).all()
     )
+    lower_bound = datetime.combine(resolved_start, time.min, tzinfo=UTC)
+    upper_bound = datetime.combine(resolved_end + timedelta(days=1), time.min, tzinfo=UTC)
+    feedback_events = list(
+        (
+            await db.scalars(
+                select(ProductEvent)
+                .where(
+                    ProductEvent.event_name == ProductEventName.FEEDBACK_SUBMITTED.value,
+                    ProductEvent.created_at >= lower_bound,
+                    ProductEvent.created_at < upper_bound,
+                )
+                .order_by(ProductEvent.created_at.asc())
+            )
+        ).all()
+    )
     items = [ProductEventAggregateSchema.model_validate(row) for row in rows]
-    return _aggregate_response(resolved_start, resolved_end, items)
+    return _aggregate_response(
+        resolved_start,
+        resolved_end,
+        items,
+        helpful_feedback_sessions=_count_helpful_feedback_sessions(feedback_events),
+    )
 
 
 __all__ = [

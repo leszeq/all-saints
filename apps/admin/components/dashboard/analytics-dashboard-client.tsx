@@ -114,8 +114,9 @@ export function AnalyticsDashboardClient({
       profiles: sumEventCount(items, "profile_opened"),
       sources: sumEventCount(items, "source_opened"),
       feedback: sumEventCount(items, "feedback_submitted"),
+      helpfulFeedbackSessions: aggregateQuery.data?.helpful_feedback_sessions ?? 0,
     };
-  }, [items]);
+  }, [aggregateQuery.data?.helpful_feedback_sessions, items]);
 
   const dailyRows = useMemo(() => {
     const byDay = new Map<string, ProductEventAggregate[]>();
@@ -192,6 +193,7 @@ export function AnalyticsDashboardClient({
         <MetricCard label={copy.metrics.profiles.label} value={metrics.profiles} detail={copy.metrics.profiles.detail} icon={MousePointerClick} tone="bg-amber-100 text-amber-700" locale={locale} />
         <MetricCard label={copy.metrics.sources.label} value={metrics.sources} detail={copy.metrics.sources.detail} icon={ExternalLink} tone="bg-cyan-100 text-cyan-700" locale={locale} />
         <MetricCard label={copy.metrics.feedback.label} value={metrics.feedback} detail={copy.metrics.feedback.detail} icon={MessageSquareText} tone="bg-slate-100 text-slate-700" locale={locale} />
+        <MetricCard label={copy.metrics.helpfulFeedback.label} value={metrics.helpfulFeedbackSessions} detail={copy.metrics.helpfulFeedback.detail} icon={CheckCircle2} tone="bg-emerald-100 text-emerald-700" locale={locale} />
       </section>
 
       <section className="admin-card overflow-hidden">
