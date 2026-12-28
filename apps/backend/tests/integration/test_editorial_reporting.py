@@ -211,6 +211,19 @@ async def test_editorial_queue_quality_report_and_dashboard_use_real_data(
     assert report.summary.undocumented_persons == 2
     assert report.summary.unknown_license_images == 1
     assert all("confidence" not in group.model_dump() for group in report.duplicate_groups)
+    undocumented = {record.id: record for record in report.undocumented_profiles}
+    incomplete_record = undocumented[seeded["incomplete"].id]
+    partial_record = undocumented[seeded["partial"].id]
+    assert (
+        incomplete_record.content_completeness_score,
+        incomplete_record.source_completeness_score,
+        incomplete_record.media_completeness_score,
+    ) == (29, 0, 67)
+    assert (
+        partial_record.content_completeness_score,
+        partial_record.source_completeness_score,
+        partial_record.media_completeness_score,
+    ) == (64, 0, 0)
     assert {group.reason_code for group in report.duplicate_groups} == {
         "same_normalized_name_and_life_years"
     }

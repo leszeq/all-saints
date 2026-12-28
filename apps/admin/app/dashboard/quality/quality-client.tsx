@@ -267,6 +267,9 @@ function IssuesPanel({
                 {copy.issues.shownSeparator} {numberFormatter.format(summary.records_with_issues)}{" "}
                 {copy.issues.shownSuffix}
               </p>
+              <p className="mt-1 max-w-3xl text-[10px] text-muted-foreground">
+                {copy.issues.completenessNote}
+              </p>
             </div>
             <Link href="/dashboard/review?attention=1" className="text-xs font-semibold text-primary">
               {copy.issues.openAttentionQueue}
@@ -314,13 +317,25 @@ function IssuesPanel({
                       </p>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="w-44">
-                        <div className="flex items-center gap-2">
-                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                            <div className={cn("h-full rounded-full", scoreBar(record.completeness_score))} style={{ width: `${record.completeness_score}%` }} />
+                      <div className="w-44 space-y-2">
+                        {([
+                          [copy.issues.completenessDimensions.content, record.content_completeness_score],
+                          [copy.issues.completenessDimensions.sources, record.source_completeness_score],
+                          [copy.issues.completenessDimensions.media, record.media_completeness_score],
+                        ] as const).map(([label, score]) => (
+                          <div key={label}>
+                            <div className="mb-1 flex items-center justify-between gap-2 text-[10px]">
+                              <span className="text-muted-foreground">{label}</span>
+                              <span className="font-semibold">{score}%</span>
+                            </div>
+                            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                              <div className={cn("h-full rounded-full", scoreBar(score))} style={{ width: `${score}%` }} />
+                            </div>
                           </div>
-                          <span className="text-xs font-semibold">{record.completeness_score}%</span>
-                        </div>
+                        ))}
+                        <p className="text-[10px] text-muted-foreground">
+                          {copy.issues.completenessDimensions.combined}: {record.completeness_score}%
+                        </p>
                       </div>
                     </td>
                     <td className="px-4 py-4 text-xs text-muted-foreground">

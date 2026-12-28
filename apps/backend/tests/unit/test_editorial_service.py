@@ -80,6 +80,23 @@ def test_completeness_score_has_a_transparent_100_point_breakdown():
     assert {criterion.key: criterion.weight for criterion in criteria}["sources"] == 15
 
 
+def test_completeness_dimensions_separate_content_sources_and_media():
+    criteria = EditorialQualityPolicy.completeness_criteria(
+        make_person(
+            summary_pl=None,
+            biography_pl=" ",
+            birth_year=None,
+            death_year=None,
+            state_of_life_id=None,
+        ),
+        source_count=0,
+        image_count=1,
+        unknown_license_count=1,
+    )
+
+    assert EditorialQualityPolicy.completeness_dimensions(criteria) == (14, 0, 67)
+
+
 def test_publication_blockers_require_an_active_source():
     person = make_person()
 

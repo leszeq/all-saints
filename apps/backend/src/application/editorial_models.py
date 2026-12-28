@@ -106,7 +106,7 @@ class EditorialQualityIssueBreakdownSchema(BaseModel):
 
 
 class EditorialQualityRecordSchema(BaseModel):
-    """One person record with editorial quality metadata."""
+    """One person with separate content, source, and media completeness checks."""
 
     id: uuid.UUID
     slug: str
@@ -116,6 +116,9 @@ class EditorialQualityRecordSchema(BaseModel):
     avatar: PersonAvatarSchema | None = None
     updated_at: datetime
     completeness_score: int = Field(ge=0, le=100)
+    content_completeness_score: int = Field(ge=0, le=100)
+    source_completeness_score: int = Field(ge=0, le=100)
+    media_completeness_score: int = Field(ge=0, le=100)
     source_count: int
     image_count: int
     unknown_license_count: int

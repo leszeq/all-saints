@@ -34,6 +34,12 @@ from src.domain.sources.models import (
 
 PersonQualityRow = Row[tuple[Person, int, int, int, int, int]]
 
+_CONTENT_CRITERION_KEYS = frozenset(
+    {"basic_data", "summary", "biography", "life_dates", "state_of_life"}
+)
+_SOURCE_CRITERION_KEYS = frozenset({"sources"})
+_MEDIA_CRITERION_KEYS = frozenset({"image", "image_license"})
+
 
 class EditorialQualityPolicy:
     """Build consistent quality metrics and response records for a person."""
@@ -272,6 +278,28 @@ class EditorialQualityPolicy:
             ),
         ]
 
+    @staticmethod
+    def completeness_dimensions(
+        criteria: list[EditorialCompletenessCriterionSchema],
+    ) -> tuple[int, int, int]:
+        """Return normalized content, source, and media coverage percentages."""
+
+        def dimension_score(keys: frozenset[str]) -> int:
+            dimension_criteria = [criterion for criterion in criteria if criterion.key in keys]
+            total_weight = sum(criterion.weight for criterion in dimension_criteria)
+            completed_weight = sum(
+                criterion.weight for criterion in dimension_criteria if criterion.completed
+            )
+            if not total_weight:
+                return 0
+            return (completed_weight * 100 + total_weight // 2) // total_weight
+
+        return (
+            dimension_score(_CONTENT_CRITERION_KEYS),
+            dimension_score(_SOURCE_CRITERION_KEYS),
+            dimension_score(_MEDIA_CRITERION_KEYS),
+        )
+
     @classmethod
     def publication_blockers(
         cls,
@@ -345,6 +373,13 @@ class EditorialQualityPolicy:
     @classmethod
     def quality_record(cls, row: PersonQualityRow) -> EditorialQualityRecordSchema:
         person, source_count, image_count, unknown_count, completeness, priority_score = row
+        criteria = cls.completeness_criteria(
+            person,
+            source_count=source_count,
+            image_count=image_count,
+            unknown_license_count=unknown_count,
+        )
+        content_score, source_score, media_score = cls.completeness_dimensions(criteria)
         return EditorialQualityRecordSchema(
             id=person.id,
             slug=person.slug,
@@ -358,6 +393,9 @@ class EditorialQualityPolicy:
             ),
             updated_at=person.updated_at,
             completeness_score=int(completeness),
+            content_completeness_score=content_score,
+            source_completeness_score=source_score,
+            media_completeness_score=media_score,
             source_count=source_count,
             image_count=image_count,
             unknown_license_count=unknown_count,

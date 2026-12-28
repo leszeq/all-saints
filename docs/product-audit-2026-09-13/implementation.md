@@ -1485,7 +1485,7 @@ Techniczna: **5/10 (średnia)**; dane: **5/10**; utrzymanie: **4/10**. Są to ko
 
 **Backend — endpointy, serwisy, schemas, permissions**
 
-Rozwinąć EditorialQualityPolicy: source completeness osobno od content completeness; QualityIssueSchema z rule_version, field, evidence i severity; GET /quality/issues paginated, PATCH assignment/status; nie mieszać rule score z AI probability.
+EditorialQualityPolicy zwraca osobne procenty pokrycia treści, źródeł i mediów, liczone z wag istniejących kryteriów; nie zapisuje pochodnych ocen przy każdym odczycie. QualityIssueSchema z rule_version, field, evidence i severity; GET /quality/issues paginated, PATCH assignment/status; nie mieszać rule score z AI probability.
 
 **Database — tabele, relacje, indeksy, migracje**
 
@@ -1493,7 +1493,7 @@ QualityIssue przy potrzebie trwałego assignment, resolution i waivers; indeks s
 
 **Frontend — strony, komponenty, stan, integracja API**
 
-Quality dashboard: kategoria, właściciel, wyjaśnienie reguły, zakres danych; usunąć fałszywy confidence; stan filtrów URL, revalidate po poprawce. Usunięto z jakości duplikatów stałe wartości 85/95%, które nie były skalibrowanym prawdopodobieństwem; karta zachowuje kod i tekst reguły (zgodna nazwa oraz zgodne lub rozbieżne lata życia).
+Quality dashboard: kategoria, właściciel, wyjaśnienie reguły, zakres danych; osobne paski „Treść”, „Źródła” i „Media” z zachowaniem łącznego wyniku jako orientacyjnego; usunąć fałszywy confidence; stan filtrów URL, revalidate po poprawce. Usunięto z jakości duplikatów stałe wartości 85/95%, które nie były skalibrowanym prawdopodobieństwem; karta zachowuje kod i tekst reguły (zgodna nazwa oraz zgodne lub rozbieżne lata życia).
 
 **Tests — backend, frontend, E2E**
 
@@ -1513,7 +1513,9 @@ Goodhart: dopisywanie treści tylko dla wyniku; mierzyć próbki jakości meryto
 
 **Weryfikacja FEATURE-025 — 28 grudnia 2026**
 
-Raport redakcyjny nie wystawia już `confidence` dla grup duplikatów. Testy `test_editorial_reporting.py` i `test_editorial_service.py` przeszły **14/14**; TypeScript, ESLint i Ruff zmienionych plików przeszły. Reguła nadal zwraca przyczynę podejrzenia duplikatu, w tym informację o zgodności lub różnicy lat życia.
+Raport redakcyjny nie wystawia już `confidence` dla grup duplikatów. Testy `test_editorial_reporting.py` i `test_editorial_service.py` przeszły **15/15**; TypeScript, ESLint i Ruff zmienionych plików przeszły. Reguła nadal zwraca przyczynę podejrzenia duplikatu, w tym informację o zgodności lub różnicy lat życia.
+
+Rozszerzenie kompletności liczy osobno pokrycie treści (dane podstawowe, streszczenie, biogram, daty i stan życia), źródeł oraz mediów/licencji. Każdy wymiar jest normalizowany do 0–100% w obrębie własnych wag; zachowano historyczny wynik łączny.
 
 ## FEATURE-026 — Trwałe propozycje AI i provenance
 

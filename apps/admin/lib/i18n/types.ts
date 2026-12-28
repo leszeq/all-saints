@@ -617,6 +617,7 @@ export interface AdminDictionary {
       shownPrefix: string;
       shownSeparator: string;
       shownSuffix: string;
+      completenessNote: string;
       openAttentionQueue: string;
       table: {
         record: string;
@@ -625,6 +626,12 @@ export interface AdminDictionary {
         documentation: string;
         issues: string;
         actions: string;
+      };
+      completenessDimensions: {
+        content: string;
+        sources: string;
+        media: string;
+        combined: string;
       };
       attachedSourcesSuffix: string;
       imagesSuffix: string;

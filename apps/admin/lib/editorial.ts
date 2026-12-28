@@ -91,6 +91,9 @@ export interface EditorialQualityRecord {
   avatar?: EditorialAvatar | null;
   updated_at: string;
   completeness_score: number;
+  content_completeness_score: number;
+  source_completeness_score: number;
+  media_completeness_score: number;
   source_count: number;
   image_count: number;
   unknown_license_count: number;
