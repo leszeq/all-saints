@@ -210,7 +210,7 @@ async def test_editorial_queue_quality_report_and_dashboard_use_real_data(
     assert report.summary.documented_persons == 1
     assert report.summary.undocumented_persons == 2
     assert report.summary.unknown_license_images == 1
-    assert {group.confidence for group in report.duplicate_groups} == {95}
+    assert all("confidence" not in group.model_dump() for group in report.duplicate_groups)
     assert {group.reason_code for group in report.duplicate_groups} == {
         "same_normalized_name_and_life_years"
     }

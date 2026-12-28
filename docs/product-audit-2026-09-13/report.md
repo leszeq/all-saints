@@ -964,3 +964,29 @@ Testy backendu `test_analytics_contract.py` i `test_analytics_api.py` przeszły 
 | FEATURE-038 | 0 / 22 | 0,0% |
 | FEATURE-016 | 0 / 22 | 0,0% |
 | **Łącznie** | **238 / 324** | **73,5%** |
+
+# 46. Formalny postęp audytu — 28 grudnia 2026, aktualizacja FEATURE-025
+
+Postęp checklisty wzrósł do **239 z 324 kryteriów (73,8%)**. FEATURE-025 ma teraz **1/18 (5,6%)**. Usunąłem z widoku potencjalnych duplikatów stałą „pewność” 85%/95%, która wynikała wyłącznie z dopasowania znormalizowanej nazwy i lat życia, a nie z kalibrowanego modelu prawdopodobieństwa. W UI i schemacie API pozostaje opis reguły oraz jawna informacja, czy lata życia wymagają porównania.
+
+Test integracyjny raportu redakcyjnego weryfikuje zachowanie kodu i powodu reguły oraz brak pola `confidence`. Testy `test_editorial_reporting.py` i `test_editorial_service.py` przeszły **14/14**; TypeScript, ESLint i Ruff zmienionych plików również przeszły.
+
+| FEATURE | Ukończone kryteria | Postęp |
+|---|---:|---:|
+| FEATURE-005 | 13 / 14 | 92,9% |
+| FEATURE-001 | 18 / 18 | 100,0% |
+| FEATURE-002 | 19 / 19 | 100,0% |
+| FEATURE-003 | 20 / 20 | 100,0% |
+| FEATURE-004 | 40 / 40 | 100,0% |
+| FEATURE-006 | 24 / 24 | 100,0% |
+| FEATURE-009 | 17 / 18 | 94,4% |
+| FEATURE-007 | 17 / 18 | 94,4% |
+| FEATURE-008 | 17 / 19 | 89,5% |
+| FEATURE-010 | 17 / 17 | 100,0% |
+| FEATURE-012 | 20 / 20 | 100,0% |
+| FEATURE-013 | 16 / 17 | 94,1% |
+| FEATURE-025 | 1 / 18 | 5,6% |
+| FEATURE-037 | 0 / 18 | 0,0% |
+| FEATURE-038 | 0 / 22 | 0,0% |
+| FEATURE-016 | 0 / 22 | 0,0% |
+| **Łącznie** | **239 / 324** | **73,8%** |

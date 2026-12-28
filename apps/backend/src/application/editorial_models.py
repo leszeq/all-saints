@@ -140,10 +140,9 @@ class EditorialDuplicatePersonSchema(BaseModel):
 
 
 class EditorialDuplicateGroupSchema(BaseModel):
-    """Potential duplicate group detected from normalized names."""
+    """Potential duplicate group with its deterministic matching explanation."""
 
     key: str
-    confidence: int = Field(ge=0, le=100)
     reason_code: str
     reason: str
     persons: list[EditorialDuplicatePersonSchema]

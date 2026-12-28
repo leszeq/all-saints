@@ -399,9 +399,6 @@ function DuplicatesPanel({
                 {getDuplicateReason(group, domainCopy)}
               </p>
             </div>
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              {copy.duplicates.confidencePrefix} {group.confidence}%
-            </span>
           </div>
           <div className="divide-y divide-border">
             {group.persons.map((person) => (

@@ -254,7 +254,6 @@ class EditorialService(EditorialWorkflowService):
         groups: list[EditorialDuplicateGroupSchema] = []
         for group in duplicate_rows[:limit]:
             years = {(row[0].birth_year, row[0].death_year) for row in group}
-            confidence = 95 if len(years) == 1 else 85
             reason_code = "same_normalized_name_and_life_years"
             reason = "Ta sama znormalizowana nazwa"
             if len(years) == 1:
@@ -265,7 +264,6 @@ class EditorialService(EditorialWorkflowService):
             groups.append(
                 EditorialDuplicateGroupSchema(
                     key=self._normalize_duplicate_key(group[0][0].canonical_name),
-                    confidence=confidence,
                     reason_code=reason_code,
                     reason=reason,
                     persons=[self._duplicate_person(row) for row in group],

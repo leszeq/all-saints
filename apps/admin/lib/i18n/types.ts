@@ -635,7 +635,6 @@ export interface AdminDictionary {
       emptyTitle: string;
       emptyDescription: string;
       suspicionPrefix: string;
-      confidencePrefix: string;
       unknownLifeDates: string;
       sourcesSuffix: string;
       openAction: string;

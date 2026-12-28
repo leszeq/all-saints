@@ -1493,7 +1493,7 @@ QualityIssue przy potrzebie trwałego assignment, resolution i waivers; indeks s
 
 **Frontend — strony, komponenty, stan, integracja API**
 
-Quality dashboard: kategoria, właściciel, wyjaśnienie reguły, zakres danych; usunąć fałszywy confidence; stan filtrów URL, revalidate po poprawce.
+Quality dashboard: kategoria, właściciel, wyjaśnienie reguły, zakres danych; usunąć fałszywy confidence; stan filtrów URL, revalidate po poprawce. Usunięto z jakości duplikatów stałe wartości 85/95%, które nie były skalibrowanym prawdopodobieństwem; karta zachowuje kod i tekst reguły (zgodna nazwa oraz zgodne lub rozbieżne lata życia).
 
 **Tests — backend, frontend, E2E**
 
@@ -1510,6 +1510,10 @@ Ciężkie walidacje okresowe przez job; v1 zapytania SQL.
 **Risk**
 
 Goodhart: dopisywanie treści tylko dla wyniku; mierzyć próbki jakości merytorycznej.
+
+**Weryfikacja FEATURE-025 — 28 grudnia 2026**
+
+Raport redakcyjny nie wystawia już `confidence` dla grup duplikatów. Testy `test_editorial_reporting.py` i `test_editorial_service.py` przeszły **14/14**; TypeScript, ESLint i Ruff zmienionych plików przeszły. Reguła nadal zwraca przyczynę podejrzenia duplikatu, w tym informację o zgodności lub różnicy lat życia.
 
 ## FEATURE-026 — Trwałe propozycje AI i provenance
 

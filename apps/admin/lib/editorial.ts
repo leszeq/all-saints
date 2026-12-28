@@ -114,7 +114,6 @@ export interface EditorialDuplicatePerson {
 
 export interface EditorialDuplicateGroup {
   key: string;
-  confidence: number;
   reason_code: string;
   reason: string;
   persons: EditorialDuplicatePerson[];

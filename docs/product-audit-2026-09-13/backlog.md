@@ -887,7 +887,7 @@ Kompletność i stałe confidence mogą być odczytywane jako prawdziwość, a b
 **Frontend**
 
 - [ ] Quality dashboard: kategoria, właściciel, wyjaśnienie reguły, zakres danych.
-- [ ] usunąć fałszywy confidence.
+- [x] usunąć fałszywy confidence — stałe 85/95% heurystyki duplikatów nie są przedstawiane jako prawdopodobieństwo; panel pokazuje uzasadnienie dopasowania.
 - [ ] stan filtrów URL, revalidate po poprawce.
 
 **Tests**

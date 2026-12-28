@@ -632,7 +632,6 @@ const dictionary = {
       emptyDescription:
         "Aktualny algorytm nie znalazł aktywnych rekordów o tej samej znormalizowanej nazwie.",
       suspicionPrefix: "Podejrzenie duplikatu:",
-      confidencePrefix: "Pewność",
       unknownLifeDates: "Daty nieuzupełnione",
       sourcesSuffix: "źródeł",
       openAction: "Otwórz",
